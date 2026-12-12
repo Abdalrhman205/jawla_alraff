@@ -1,0 +1,132 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جولة الرف - شركة الحجاز</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@300;500;700&display=swap">
+<style>
+:root{--ink:#201c4e;--sun:#ffc233;--ok:#0c8f6a;--no:#d93d55;--bg:#eceefa;--l:#d9dcef}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px "Readex Pro",Tahoma,sans-serif;padding-bottom:70px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--l);border-radius:8px;padding:6px 8px;min-width:0}button{cursor:pointer}
+.w{max-width:760px;margin:auto;padding:0 10px}
+header{background:var(--ink);color:#fff;padding:10px 0 12px}h1{font:26px Lalezar,Tahoma,sans-serif;margin:0;color:var(--sun)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.meter{height:8px;background:#ffffff26;border-radius:9px;margin-top:6px;overflow:hidden}#progressFill{height:100%;background:var(--sun);width:0}
+details.card{background:#fff;border-radius:12px;padding:9px;margin:8px 0}summary{cursor:pointer;font-weight:500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}label.f{font-size:11px}.f input,.f select{display:block;width:100%}
+.dt{display:flex;gap:4px}
+#nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+.line{display:flex;gap:5px;margin-bottom:5px}.line>*{flex:1}
+#tabs button.on{background:var(--ink);color:var(--sun)}
+#chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px}#chips button{white-space:nowrap;border-radius:99px}#chips button.on{background:var(--sun);border-color:var(--sun);font-weight:700}
+h2{font:19px Lalezar,Tahoma,sans-serif;margin:10px 2px 5px}
+.it{background:#fff;border-radius:10px;margin-bottom:5px;padding:6px 8px;border-inline-start:6px solid var(--l)}
+.it.y{border-color:var(--ok);background:#f0fbf7}.it.n{border-color:var(--no);background:#fff1f3}
+.row{display:flex;align-items:center;gap:6px}.nm{flex:1;min-width:0;line-height:1.5}.nm b{font-weight:500}.nm small{display:block;color:#6b6892;font-size:11px}
+.st{width:34px;height:34px;padding:0;font-size:17px}.it.y .yb{background:var(--ok);color:#fff}.it.n .nb{background:var(--no);color:#fff}
+.q{width:50px;text-align:center;font-weight:700;height:34px}.more{border:0;background:none;padding:4px}
+.th{width:34px;height:34px;object-fit:contain;border-radius:6px}
+.ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;border-top:1px dashed var(--l);padding-top:6px}.ex .note{flex:1;min-width:140px}
+.wm{color:var(--no);font-size:11px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--l);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;justify-content:center;z-index:6}
+.main{background:var(--ink);color:#fff}#print{display:none}
+@media print{@page{size:A4 landscape;margin:7mm}body{background:#fff;color:#222;font:8.5px Tahoma,sans-serif;padding:0}#app,header,footer{display:none!important}#print{display:block}
+table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #777;padding:2px;text-align:center;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}
+.bar{background:#7a1f2b;color:#fff;text-align:center;padding:5px;font-size:11px}.hd td{text-align:right}.hd .lb{width:14%;background:#f3eaea;font-weight:700}.tip{background:#fff3cd;padding:3px;margin:3px 0}
+.fm th{background:#7a1f2b;color:#fff}.fm .r1{text-align:right}.fm .s td{background:#f1e2e2;font-weight:700;text-align:right}td img{width:14px;height:14px;object-fit:contain;margin-inline-end:3px}.sig{display:flex;justify-content:space-between}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media screen{body{background:#f2f3fa;font-family:"Readex Pro",Tahoma,sans-serif}header{background:linear-gradient(120deg,#211f49,#413d79);padding:18px 0}.w{max-width:1080px}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:7px;align-items:start}#list h2{grid-column:1/-1}.it{margin:0;border-radius:13px;box-shadow:0 2px 8px #28245110}details.card{border:1px solid var(--l);box-shadow:0 8px 28px #2824510d}footer{flex-wrap:wrap}.prev{color:#6a4fd0}}
+</style></head><body>
+<header><div class="w"><div class="top"><div><h1>جولة الرف</h1><span id="brand"></span></div><b id="progressLabel"></b></div><div class="meter"><div id="progressFill"></div></div></div></header>
+<noscript><p style="padding:16px">لن تظهر الأصناف في هذه المعاينة. افتح الملف في متصفح Chrome.</p></noscript><div id="app" class="w"><div class="line" style="margin-top:8px"><select id="co" aria-label="الشركة" onchange="switchCo(this.value)"></select><select id="shop" aria-label="المحل" onchange="R.cur=this.value;load()"></select><button style="flex:0 0 auto" onclick="newShop(CO)">+ محل جديد</button></div>
+<details class="card" id="items"><summary>الشركات والأصناف</summary><div class="line" style="margin-top:8px"><input id="newco" placeholder="اسم شركة جديدة"><button onclick="addCo()" style="flex:0 0 auto">إضافة شركة</button></div><textarea id="paste" rows="5" style="width:100%" placeholder="لشركة جديدة: الصق الأصناف، كل صنف في سطر&#10;# اسم القسم&#10;اسم الصنف | الوزن والتعبئة"></textarea><button onclick="addItems()">إضافة الأصناف</button></details>
+<details class="card" id="who"><summary>بيانات السوق والشهر</summary><div class="grid" id="info"></div></details>
+<div id="nav"><div class="line" id="tabs"></div><div class="line"><input type="search" id="q" placeholder="🔍 ابحث: روكي، 250، فستق"><select id="flt" style="flex:0 0 108px"><option value="">الكل</option><option value="t">لم يُحصر</option><option value="y">متوفر</option><option value="n">ناقص</option><option value="w">صلاحية قريبة</option></select></div><div id="chips"></div></div>
+<label>تاريخ الزيارة <input type="date" id="vd"></label><div id="list"></div><p id="empty" hidden>لا يوجد صنف مطابق. امسح البحث أو غيّر التصفية.</p></div>
+<footer><button class="main" onclick="pdf()">طباعة / PDF هذا المحل</button><button onclick="save()">حفظ HTML</button><button onclick="csv()">Excel</button><button onclick="backup()">نسخة احتياطية</button><button onclick="$('rs').click()">استرجاع</button><input type="file" id="rs" accept=".json" hidden onchange="restore(this)"><button onclick="wipe()">مسح</button></footer>
+<div id="print"></div>
+<script id="state" type="application/json">{}</script>
+<script>
+const D=[["البسكويت والكراكرز", [["بسكويت ROCKY CRACKER", "35 جرام (32×1ك)"], ["بسكويت روكي أعواد مالحة", "50 جرام"], ["بسكويت روكي بريتزل", "100 جرام"], ["بسكويت روكي كراكر", "200 جرام"], ["بسكويت روكي", "250 جرام"], ["بسكويت روكي أعواد مالحة", "250 جرام"], ["بسكويت جمانه دايجستف", "150 جرام (1×30)"], ["بسكويت جمانه", "190 جرام (1×15)"], ["بسكويت جمانه خالي من السكر", "6 باكو × 24 قطعة"], ["ريجالو بسكويت", "40 جرام (1×6×24)"], ["ريجالو بسكويت", "70 جرام (1×24)"], ["كول بسكويت", "55 جرام (6×24)"], ["كول بسكويت", "80 جرام (1×24)"], ["كول كوكيز", "150 جرام × 12 قطعة"], ["كول بسكويت عائلي", "370 جرام (1×12)"], ["كول راوند", "1×20"], ["كول 4 وينر", "1×30"], ["كول 9 وينر عائلي", "1×20"], ["ماكسن كاكاو بسكويت", "38 جرام"], ["ماكسن كوكيز", "43 جرام (6×24)"], ["ماكسن بسكويت", "76 جرام (1×24)"], ["ماكسن لكاري", "156 جرام (1×24)"], ["ماكسن بسكويت", "380 جرام (1×12)"], ["ماكسن بسكويت XL", "400 جرام (1×15)"], ["ماكسن بسكويت كوكيز عائلي", "1×20"], ["بسكويت قاليت", "1×20"], ["ماكسن قاليت", "1×24"], ["ماكسن قاليت مغطى بالشوكليت", "1ص × 20ق"], ["بسكويت زبدة طبيعي فينسيني", "200 جرام"]]], ["الويفر والكيك", [["ماكس ويفر", "1×30"], ["ماكسن ويفر عائلي", "1×24"], ["شوكو ماكس ويفر مغطى بالشوكولاتة", "1ص × 6ب × 24ق"], ["ماكسن كيك عائلي", "1×15"]]], ["الشوكولاتة والبارات", [["مومنت بار جوز الهند", "35 جرام (6×24)"], ["كول ماكسي بريك", "40 جرام (1×6×25)"], ["كول ماكسي بريك بالفستق", "40 جرام (1×6×25)"], ["كول بريك", "6×24"], ["شيكولاته هابي كلاسيك", "42 جرام (6×30)"], ["هابي بار", "6×30"], ["ماكسن لوميجا 4 مغطى بالشوكلت", "56 جرام (1×30)"], ["ماكسن لوميجا عائلي", "1×20"], ["ماكسن تابلت", "87 جرام (1ص × 36ق)"], ["ماكسن كواثرو", "65 جرام (1×50)"], ["مومنت بندق حبة كاملة", "1×12"], ["مومنت نكهات", "1×17"], ["مومنت اسطنبول", "1ص × 3ب × 12ق"], ["مومنت كاريبي بجوز الهند", "1ص × 3ب × 12ق"], ["مومنت الجزائرية بالليمون واللوز", "1ص × 3ب × 12ق"], ["مومنت الجزائر بالليمون واللوز", "1ص × 6ب × 24ق"]]], ["العلك والحلويات", [["علكة وان دي ميني ستيك", "2.2 جرام (5×24×24)"], ["علك 1Day نعناع", "12 باكو × 6 قطع"], ["علك نكست نعناع", "باكو × 6 ق 12"], ["حلوى حبوب نكست", "6×12"]]], ["الحلاوة الشامية", [["حلوى شامية طبيعية", "90 جرام"], ["حلوى شامية طبيعية", "200 جرام (1ص × 24 علبة)"], ["حلوى شامية طبيعية", "350 جرام (1ص × 12 علبة)"], ["حلوى شامية باللوز", "200 جرام (1ص × 24 علبة)"], ["حلوى شامية باللوز", "350 جرام (1ص × 12 علبة)"], ["حلوى شامية بالفستق", "200 جرام (1ص × 24 علبة)"], ["حلوى شامية بالفستق", "350 جرام (1ص × 12 علبة)"]]], ["المكرونة", [["مكرونة ليجوري الإيطالية", "500 جرام (X16)"], ["مكرونة ليجوري سباقيتي الإيطالية", "500 جرام (X20)"], ["مكرونة ليجوري سبشيال", "500 جرام (X12)"], ["مكرونة ليجوري دايت", "500 جرام (X8)"]]]],INFO=['اسم السوق / العميل','اسم الميرشندايزر','العنوان / المنطقة','اسم المشرف / المندوب','رقم الهاتف / المسؤول','الشهر / السنة'],V=['الأولى','الثانية','الثالثة','الرابعة'],M='يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' '),K='hijaz-card';
+const N=[["شوكولاتة الهدايا (اليت)", [["اليت هدايا 90 جرام", "1*10"], ["اليت هدايا 95 جرام", "1*24"], ["اليت هدايا كوليكشن", "112 جرام (1ص * 12 باكو)"], ["هدايا اليت لاف", "(10*1) 120 جرام"], ["هدايا اليت برستيج", "(10*1) 156 جرام"], ["اليت قلوب", "(6*1) 160 جرام"], ["اليت هدايا Golden Quartet", "(10*1) 160 جرام"], ["اليت هدايا شنطة", "(10*1) 160 جرام"], ["هدايا اليت", "(10*1) 162 جرام"], ["اليت هدايا شنطة", "(10*1) 164 جرام"], ["اليت هدايا ترافيل", "(12*1) 166 جرام"], ["هدايا اليت ألوان", "(10*1) 166 جرام"], ["اليت هدايا دبي بالفستق", "(10*1) 168 جرام"], ["اليت هدايا لاف بينك", "(10*1) 168 جرام"], ["هدايا اليت برستيج", "(10*1) 168 جرام"], ["اليت هدايا", "(10*1) 170 جرام"], ["اليت هدايا", "(12*1) 174 جرام"], ["هدايا اليت برستيج", "(10*1) 178 جرام"], ["اليت هدايا", "(10*1) 200 جرام"], ["اليت هدايا لقصري", "(10*1) 204 جرام"], ["اليت هدايا برستيج", "(10*1) 204 جرام"], ["اليت هدايا", "(12*1) 210 جرام"], ["اليت هدايا", "(12*1) 216 جرام"], ["اليت هدايا شنطة", "(10*1) 228 جرام"], ["اليت هدايا ترافل", "(10*1) 230 جرام"], ["اليت هدايا", "(10*1) 244 جرام"], ["اليت هدايا", "(10*1) 248 جرام"], ["اليت هدايا ترافل", "(10*1) 252 جرام"], ["اليت هدايا", "(10*1) 256 جرام"], ["اليت هدايا", "(10*1) 260 جرام"], ["اليت هدايا", "(10*1) 262 جرام"], ["اليت ترافل", "(10*1) 264 جرام"], ["اليت هدايا كولكشن", "(10*1) 267 جرام"]]], ["الشوكولاتة العادية والبارات", [["اليت دبي نكهات", "(6*24) 30 جرام"], ["اليت دبي نكهات", "(12*12) 90 جرام"], ["اليت Choco chicky بكريمة الفانيليا", "50 جرام (1ص*6ب*12ق)"], ["اليت تابلت", "60 جرام (12 باكو * 6ق)"], ["اليت ألوان", "5*1"], ["اليت فولونتا مشكلة", "5*1"], ["طياش كراش بار", "(6*24) 40 جرام"], ["طياش شكلاطة دالي", "24*12"], ["شيكولاتة مربعات قوبلانة بولندية", "60*4*1"], ["شوكليت سوكادو", "400 جرام"], ["شوكليت سوكادو", "800 جرام"], ["شوكولاتة فال دور الإيطالية", "(1*10) 400 جرام"], ["شوكولاتة فال دور الإيطالية", "(1*6) 800 جرام"]]], ["البسكويت والرقائق", [["بسكويت جزيكي", "(1*35) 30 جرام"], ["بسكويت جزيكي بولندي", "20*1"], ["رقائق الزبدة", "1.6 ك (1ص * 6 كيس)"]]], ["الحلوى والجيلي", [["سويت باك ستاند", "(6*12) 30 جرام"], ["سويت باك ستاند", "(6*8) 60 جرام"], ["طياش جيلي نكهات", "(8*24) 30 جرام"], ["طياش جيلي نكهات شريط", "72*6"], ["طياش جيلي داملا", "(6*12) 80 جرام"], ["طياش جيلي داملا", "(1*12) 160 جرام"], ["طياش جيلي داملا كيس", "(1*12) 1 كيلو"], ["طياش جيلي حافظة", "(1*12) 1 كيلو"], ["طياش حلوى", "(1*24) 90 جرام"], ["طياش حلوى كيس", "(1*24) 170 & 200 جرام"], ["طياش حلوى مشكلة (كود 7501&5539)", "(1*12) 325 & 350 جرام"], ["طياش حلوى كيس", "(1*8) 1 كيلو"], ["حلوى بومبو", "1*32*40"], ["كوكوز هافانا", "(12*24) 11 جرام"], ["كوكوز هافانا", "(6*24) 40 جرام"], ["كونفيتي هافانا حافظة", "2 ك (1ص * 6 باكو)"]]], ["العلك واللبان", [["لبان 2 حبة ميسكة طبيعية", "باكو 1*12"], ["علك 4 حبات متنوع", "1ص * 40 باكو * 50 ق"], ["علك 5 شرائح نوفا متنوعة", "12*20"], ["علك باطوق 8 حبات نوفا متنوع", "12*10"], ["علك نوفا باوش متنوع", "1ص * 8 باكو * 10 ق"], ["علكة 5 شرائح باطوق متنوعة", "باكو 50 * 1"], ["علكة بينقو", "1*40*50"], ["علكة ماجيك", "1*12*40"]]], ["القهوة والمشروبات الساخنة", [["قهوة كراون جولد", "2 جرام (8 باكو * 50 ق)"], ["كافيه كراون 2*1", "11 جرام (24 باكو * 10 ق)"], ["كافيه كراون 2*1", "11 جرام (8 باكو * 24 ق)"], ["كافيه كراون كابتشينو إيطالي بدون سكر", "12.5 جرام (12 باكو * 20 ق)"], ["كافيه كراون كابتشينو إيطالي بدون سكر", "12.5 جرام (24 باكو * 10 ق)"], ["قهوة كراون 3 في 1 - أكشن", "17 جرام (8 باكو * 24 ق)"], ["كافيه كراون لاتيه", "17 جرام (12 باكو * 24 ق)"], ["كافيه كراون موكا", "17 جرام (8 باكو * 24 ق)"], ["كافيه كراون وايت شوكلت موكا", "17 جرام (8 باكو * 24 ق)"], ["كافيه كراون بالرغوة المركزة", "17.5 جرام (8 باكو * 24 ق)"], ["قهوة كراون 3 في 1 بنكهة البندق", "18 جرام (24 باكو * 10 ق)"], ["كافيه كراون هوت شوكلت", "18.5 جرام (8 باكو * 24 ق)"], ["كافيه كراون هوت شوكليت", "18.5 جرام (24 باكو * 10 ق)"], ["كافيه كراون لاتيه", "20 جرام (12 باكو * 20 ق)"], ["كافيه كراون كابتشينو إيطالي", "25 جرام (12 كيس * 20 ق)"], ["كافيه كراون كابتشينو إيطالي (مع كوب)", "25 جرام (12 كيس * 20 ق)"], ["كافيه كراون كابتشينو إيطالي", "25 جرام (24 كيس * 10 ق)"], ["قهوة كراون نسكافيه كلاسيك", "100 جرام (6 علبة زجاج)"], ["قهوة كراون نسكافيه جولد", "100 جرام (6 علبة زجاج)"]]], ["خامات الحلويات والمصانع", [["أقراص شوكليت 5 كيلو", "1ص * 2 كيس"], ["أقراص شوكليت كمباوند", "بالوزن / كرتون"], ["حشوات كريمة", "بالوزن / كرتون"]]]];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const embedded=JSON.parse($('state').textContent),saved=!!embedded.cards,HJ='الحجاز',NW='النورس';
+let R=embedded,S,CO,v=0,cat=0,open=new Set,all=[];
+if(!saved){try{R=JSON.parse(localStorage.getItem('hijaz-multi'))||{}}catch(e){R={}}}
+if(!R.cards){let old={};try{old=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const P={};for(const k in old)if(/^p\d/.test(k)){P[k]=old[k];delete old[k]}
+R={cur:'c1',cards:{c1:{co:HJ,S:old}},cos:{[HJ]:{P},[NW]:{D:[],P:{}}}}}
+let warned=false;
+const put=()=>{if(saved)return;try{localStorage.setItem('hijaz-multi',JSON.stringify(R))}catch(e){if(!warned){warned=true;alert('تعذر الحفظ على الجهاز. احفظ نسخة HTML الآن.')}}};
+const box=k=>/^p\d/.test(k)?R.cos[CO].P:S,g=k=>box(k)[k]??'',set=(k,x)=>{box(k)[k]=x;put()};
+const data=()=>CO==HJ?D:CO==NW?N:R.cos[CO].D;
+function load(){const c=R.cards[R.cur];S=c.S;CO=c.co;all=[];data().forEach(([s,a],c)=>a.forEach(([n,w])=>all.push({s,c,n,w,i:all.length+1})));cat=0;open=new Set;$('flt').value='';$('q').value='';
+$('co').innerHTML=Object.keys(R.cos).map(n=>`<option ${n==CO?'selected':''}>${esc(n)}</option>`).join('');
+$('shop').innerHTML=Object.entries(R.cards).filter(([,c])=>c.co==CO).map(([id,c],j)=>`<option value="${id}" ${id==R.cur?'selected':''}>${esc(c.S.i0||'محل بدون اسم '+(j+1))}</option>`).join('');
+$('brand').textContent='شركة '+CO;info();$('who').open=!g('i0');$('items').open=!all.length;draw();put()}
+function newShop(co){const id='c'+Date.now(),prev=(R.cards[R.cur]||{S:{}}).S,S2={};['i1','i3','i5'].forEach(k=>{if(prev[k])S2[k]=prev[k]});R.cards[id]={co,S:S2};R.cur=id;v=0;load()}
+function switchCo(n){const id=Object.keys(R.cards).find(i=>R.cards[i].co==n);if(id){R.cur=id;load()}else newShop(n)}
+function addCo(){const n=$('newco').value.trim();if(!n)return;if(!R.cos[n])R.cos[n]={D:[],P:{}};$('newco').value='';switchCo(n)}
+function addItems(){if(CO==HJ||CO==NW)return alert('أصناف هذه الشركة مدمجة. أضف شركة جديدة أولاً');const L=R.cos[CO].D;let sec=L[L.length-1];
+for(let line of $('paste').value.split('\n')){line=line.trim();if(!line)continue;
+if(line.startsWith('#')){sec=[line.slice(1).trim(),[]];L.push(sec);continue}
+if(!sec){sec=['الأصناف',[]];L.push(sec)}const [n,...w]=line.split(/\t|\|/);sec[1].push([esc(n.trim()),esc(w.join(' ').trim())])}
+$('paste').value='';load()}
+function wipe(){if(confirm('مسح بيانات هذا المحل فقط؟')){const c=R.cards[R.cur];c.S={i0:c.S.i0||''};load()}}
+const near=d=>{if(!d)return false;const l=new Date();l.setMonth(l.getMonth()+3);return new Date(d)<l};
+const norm=s=>s.toLowerCase().replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function prev(i){for(let j=v-1;j>=0;j--){const k=j+'_'+i,q=g('q'+k),a=g('a'+k);if(q!==''||a)return `<small class="prev">زيارة ${j+1}: ${a=='n'?'ناقص':q!==''?'الكمية '+esc(q):'متوفر'}</small>`}return ''}
+function down(name,text,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+const today=()=>new Date().toLocaleDateString('en-CA');
+function csv(){const un=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+const cell=s=>{s=un(s);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+const rows=[['الشركة','السوق','الشهر','الزيارة','تاريخ الزيارة','القسم','الصنف','التعبئة','الحالة','الكمية','الصلاحية','قرب الانتهاء','ملاحظات']];
+V.forEach((_,j)=>all.forEach(x=>{const k=j+'_'+x.i,a=g('a'+k),q=g('q'+k),e=g('e'+k),n=g('n'+k);if(a||q!==''||e||n)rows.push([CO,g('i0'),g('i5'),j+1,g('d'+j),x.s,x.n,x.w,{y:'متوفر',n:'ناقص'}[a]||'',q,e,near(e)?'نعم':'',n])}));
+if(rows.length<2)return alert('لا توجد بيانات مسجلة لهذا المحل بعد');
+down((g('i0')||'محل')+'_'+CO+'.csv','\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function backup(){down('نسخة_احتياطية_'+today()+'.json',JSON.stringify({app:'jawla',version:1,data:R}),'application/json')}
+async function restore(inp){const f=inp.files[0];inp.value='';if(!f)return;let b;try{b=JSON.parse(await f.text())}catch(e){}
+if(!b||b.app!='jawla'||!b.data?.cards||!b.data?.cos)return alert('هذا ليس ملف نسخة احتياطية صحيح');
+if(!confirm('استرجاع النسخة؟ المحلات الموجودة في النسخة ستحل محل نظيرتها هنا.'))return;
+Object.assign(R.cards,b.data.cards);for(const n in b.data.cos){const s=b.data.cos[n],t=R.cos[n]||(R.cos[n]={D:[],P:{}});if(s.D?.length)t.D=s.D;t.P={...t.P,...s.P}}
+R.cur=b.data.cur;v=0;load();alert('تم الاسترجاع')}
+function draw(){
+$('tabs').innerHTML=V.map((n,j)=>`<button class="${j==v?'on':''}" onclick="v=${j};draw()">زيارة ${j+1}</button>`).join('');
+$('chips').innerHTML=['كل الأقسام',...data().map(d=>d[0])].map((n,j)=>`<button class="${j==cat?'on':''}" onclick="cat=${j};draw()">${n}</button>`).join('');
+$('vd').value=g('d'+v);let h='',last='';
+for(const x of all){const i=x.i,k=v+'_'+i,p=g('p'+i);
+if(x.s!=last)h+=`<h2 data-c="${x.c}">${last=x.s}</h2>`;
+h+=`<div class="it ${g('a'+k)}" data-i="${i}"><div class="row">${p?`<img class="th" src="${p}" alt="">`:''}<div class="nm"><b>${x.n}</b><small>${x.w} <span class="wm"></span></small>${prev(i)}</div>
+<button class="st yb" aria-label="متوفر" onclick="av(${i},'y')">✓</button><button class="st nb" aria-label="ناقص" onclick="av(${i},'n')">✗</button>
+<input class="q" type="number" min="0" inputmode="numeric" placeholder="كم" value="${esc(g('q'+k))}" oninput="qty(${i},this)"><button class="more" aria-label="تفاصيل" onclick="more(${i})">⋯</button></div>
+<div class="ex" ${open.has(i)?'':'hidden'}><label>الصلاحية <input type="date" value="${esc(g('e'+k))}" onchange="set('e${k}',this.value);up()"></label>
+<label>📷 صورة<input type="file" accept="image/*" hidden onchange="photo(${i},this)"></label>
+<a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(x.n+' '+x.w.split('(')[0])}">بحث جوجل</a>
+<input class="note" placeholder="ملاحظة / طلبية" value="${esc(g('n'+k))}" oninput="set('n${k}',this.value)"></div></div>`}
+$('list').innerHTML=h;up()}
+function up(){const words=norm($('q').value).split(/\s+/).filter(Boolean),f=$('flt').value,seen=new Set;let done=0;
+document.querySelectorAll('.it').forEach(el=>{const x=all[el.dataset.i-1],k=v+'_'+x.i,a=g('a'+k),w=near(g('e'+k)),t=norm(x.n+' '+x.w+' '+x.s);
+if(a)done++;el.querySelector('.wm').textContent=w?'⚠ صلاحية قريبة':'';
+const ok=words.every(s=>t.includes(s))&&(words.length||!cat||cat-1==x.c)&&(!f||(f=='w'?w:f=='t'?!a:a==f));el.hidden=!ok;if(ok)seen.add(x.c)});
+document.querySelectorAll('h2[data-c]').forEach(h=>h.hidden=!seen.has(+h.dataset.c));$('empty').hidden=seen.size>0||!all.length;
+$('progressLabel').textContent=done+' / '+all.length;$('progressFill').style.width=(all.length?done/all.length*100:0)+'%'}
+function av(i,val){const k=v+'_'+i,a=g('a'+k)==val?'':val;set('a'+k,a);document.querySelector(`.it[data-i="${i}"]`).className='it '+a;up()}
+function qty(i,el){set('q'+v+'_'+i,el.value);if(+el.value>0&&g('a'+v+'_'+i)!='y')av(i,'y')}
+function more(i){open.has(i)?open.delete(i):open.add(i);const e=document.querySelector(`.it[data-i="${i}"] .ex`);e.hidden=!e.hidden}
+function photo(i,inp){const f=inp.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),r=Math.min(1,160/Math.max(im.width,im.height));c.width=im.width*r;c.height=im.height*r;const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);t.drawImage(im,0,0,c.width,c.height);set('p'+i,c.toDataURL('image/jpeg',.75));URL.revokeObjectURL(im.src);draw()};im.src=URL.createObjectURL(f)}
+function report(){const dt=d=>d?d.split('-').reverse().join('/'):'.... / ....';
+let h=`<div class="bar"><b>كرت متابعة وزيارة عميل (الأسواق الكبرى) — شركة ${esc(CO)}${CO==HJ?' للتجارة والتوزيع':''}</b><br>نموذج حصر المخزون على الأرفف وتواريخ الصلاحية والنواقص — 4 زيارات شهرية</div><table class="hd">`;
+const c=j=>`<td class="lb">${INFO[j]}:</td><td>${esc(j==5&&g('i5')?g('i5').split('-').reverse().join(' / '):g('i'+j))}</td>`;
+h+=`<tr>${c(0)}${c(1)}</tr><tr>${c(2)}${c(3)}</tr><tr>${c(4)}${c(5)}</tr></table><div class="tip">تعليمات الحصر الميداني: تُسجل الكمية الفعلية (بالقطعة/العلبة) وتاريخ انتهاء الصلاحية بدقة، مع وضع علامة (!) بجانب أي صنف تقل صلاحيته عن 3 أشهر.</div>
+<table class="fm"><colgroup><col style="width:3%"><col style="width:22%"><col style="width:13%">${'<col style="width:5%"><col style="width:7%">'.repeat(4)}<col></colgroup><thead><tr><th rowspan="2">م</th><th rowspan="2">اسم الصنف</th><th rowspan="2">الوزن / التعبئة</th>${V.map((n,j)=>`<th colspan="2">الزيارة ${n} (الأسبوع ${j+1})<br>التاريخ: ${dt(g('d'+j))}</th>`).join('')}<th rowspan="2">ملاحظات / نواقص / طلبية مقترحة</th></tr><tr>${'<th>الكمية</th><th>الصلاحية</th>'.repeat(4)}</tr></thead><tbody>`;
+let last=-1;for(const x of all){if(x.c!=last){last=x.c;h+=`<tr class="s"><td colspan="12">القسم (${x.c+1}): ${esc(x.s)} — [عدد الأصناف: ${data()[x.c][1].length}]</td></tr>`}
+h+=`<tr><td>${x.i}</td><td class="r1">${g('p'+x.i)?`<img src="${g('p'+x.i)}">`:''}${x.n}</td><td>${x.w}</td>`+V.map((_,j)=>{const k=j+'_'+x.i,a=g('a'+k),q=g('q'+k),e=g('e'+k);return `<td>${a=='n'?'✗':esc(q)||(a=='y'?'✓':'')}</td><td>${near(e)?'(!) ':''}${e?dt(e):''}</td>`}).join('')+`<td>${V.map((n,j)=>g('n'+j+'_'+x.i)?`ز${j+1}: ${esc(g('n'+j+'_'+x.i))}`:'').filter(Boolean).join('، ')}</td></tr>`}
+h+=`<tr class="s"><td colspan="3">إجمالي الكميات المرصودة (${all.length} صنف)</td>${V.map((_,j)=>`<td>${all.reduce((s,x)=>s+(+g('q'+j+'_'+x.i)||0),0)}</td><td></td>`).join('')}<td></td></tr></tbody></table><p class="sig"><span>توقيع الميرشندايزر: ....................</span><span>ختم وتوقيع مسؤول السوق: ....................</span><span>اعتماد إدارة التطوير والمبيعات: ....................</span></p>`;
+$('print').innerHTML=h;document.title=(g('i0')||'محل')+' - '+CO}
+function pdf(){report();window.print()}
+window.onbeforeprint=report;
+function save(){const d=document.documentElement.cloneNode(true);['info','tabs','chips','list','print','co','shop'].forEach(i=>d.querySelector('#'+i).innerHTML='');
+d.querySelector('#state').textContent=JSON.stringify({cur:R.cur,cards:{[R.cur]:R.cards[R.cur]},cos:{[CO]:R.cos[CO]}}).replace(/</g,'\\u003c');
+const a=document.createElement('a'),u=URL.createObjectURL(new Blob(['<!doctype html>'+d.outerHTML],{type:'text/html;charset=utf-8'}));a.href=u;a.download=(g('i0')||'محل')+'_'+CO+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function info(){let [y,m]=g('i5').split('-');const n=new Date().getFullYear();
+$('info').innerHTML=INFO.slice(0,5).map((t,j)=>`<label class="f">${t}<input value="${esc(g('i'+j))}" oninput="set('i${j}',this.value)"></label>`).join('')+`<div class="f">الشهر والسنة<div class="dt"><select id="mm" aria-label="الشهر"><option value="">الشهر</option>${M.map((t,j)=>{const c=String(j+1).padStart(2,'0');return `<option value="${c}" ${c==m?'selected':''}>${t}</option>`}).join('')}</select><select id="yy" aria-label="السنة">${[n-1,n,n+1].map(a=>`<option ${a==(y||n)?'selected':''}>${a}</option>`).join('')}</select></div></div>`;
+$('mm').onchange=$('yy').onchange=()=>set('i5',$('mm').value?$('yy').value+'-'+$('mm').value:'')}
+$('vd').onchange=e=>set('d'+v,e.target.value);$('q').oninput=up;$('flt').onchange=up;load();
+</script></body></html>
