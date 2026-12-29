@@ -91,7 +91,7 @@ export default function Count({ me }: { me: Me }) {
           <div ref={chips} className="scroll-none mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 py-2">
             {company.categories.map((c, i) => {
               const on = !wide && i === cat
-              return <button key={c.id} type="button" aria-current={on || undefined} onClick={() => go(i)} className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${on ? 'bg-accent text-white' : 'bg-ground text-ink'}`}>{c.name} <span className="tnum font-semibold opacity-75">{doneIn(i)}/{c.products.length}</span></button>
+              return <button key={c.id} type="button" aria-current={on || undefined} onClick={() => go(i)} className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${on ? 'bg-accent text-white' : 'bg-ground text-ink'}`}>{c.name} <span className="tnum font-semibold">{doneIn(i)}/{c.products.length}</span></button>
             })}
           </div>
         </nav>

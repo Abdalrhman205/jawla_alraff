@@ -67,7 +67,7 @@ export default function StorePage({ me }: { me: Me }) {
         {again && <AgainSheet a={a} me={me} onClose={() => setAgain(false)} />}
         <h2 className="text-lg font-extrabold">سجل الزيارات</h2>
         {note && <Alert>{note}</Alert>}
-        <ul className="grid gap-2">
+        <ul className="grid grid-cols-1 gap-2">
           {mine.map((d) => <Row key={d.id} date={d.visitedOn} count={counted(d)} onClick={() => nav(`/${d.submit ? 'review' : 'count'}/${d.id}`)}>{d.submit ? <Chip tone="brand" icon={<LoaderCircle className="animate-spin" />}>جارٍ الإرسال</Chip> : <StatusChip status={d.returnReason !== null ? 'returned' : 'draft'} />}</Row>)}
           {rows?.filter((v) => !local.has(v.id)).map((v) => <Row key={v.id} date={v.visited_on} count={v.items_count} onClick={() => open(v)}><StatusChip status={v.status} /></Row>)}
         </ul>

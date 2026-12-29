@@ -116,7 +116,7 @@ export function StoreDetails({ note }: { note?: string }) {
         </section>
         <section>
           <h2 className="mb-2 font-extrabold">زيارات المحل</h2>
-          {!visits ? <Loading /> : visits.data.length ? <ul className="grid gap-2">{visits.data.map((v) => <ReportRow key={v.id} v={v} />)}</ul> : <Empty>لم تصل تقارير من هذا المحل بعد.</Empty>}
+          {!visits ? <Loading /> : visits.data.length ? <ul className="grid grid-cols-1 gap-2">{visits.data.map((v) => <ReportRow key={v.id} v={v} />)}</ul> : <Empty>لم تصل تقارير من هذا المحل بعد.</Empty>}
         </section>
         <Button className={store.is_active ? 'text-no' : ''} disabled={busy} onClick={() => run(() => api('PUT', `stores/${store.id}`, { name: store.name, is_active: !store.is_active }), () => {})}>{store.is_active ? 'إيقاف المحل مؤقتًا' : 'إعادة تشغيل المحل'}</Button>
       </main>

@@ -33,11 +33,19 @@
 }
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; }
+  /* A control reached from the keyboard stops clear of the bars fixed at the top and bottom. */
+  html { -webkit-tap-highlight-color: transparent; scroll-padding-block: 9rem 7rem; }
   body { @apply bg-ground font-sans text-ink antialiased; }
   button:not(:disabled) { cursor: pointer; }
+  /* Every press answers at once, and settles a little slower. */
+  :is(button:not(:disabled), a[href]) { transition: scale 0.18s cubic-bezier(0.2, 0, 0, 1); }
+  :is(button:not(:disabled), a[href]):active { scale: 0.975; transition-duration: 0.06s; }
+  /* A sheet rises into place and its backdrop fades in. */
+  dialog[open] { transition: translate 0.28s cubic-bezier(0.05, 0.7, 0.1, 1), opacity 0.2s; }
+  dialog[open]::backdrop { transition: opacity 0.2s; }
+  @starting-style { dialog[open] { translate: 0 3rem; opacity: 0; } dialog[open]::backdrop { opacity: 0; } }
   input, select, textarea { font-size: 16px; }
-  :focus-visible { outline: 3px solid var(--color-link); outline-offset: 2px; }
+  :focus-visible, input[type='date']:focus-within { outline: 3px solid var(--color-link); outline-offset: 2px; }
   input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance: none; }
   input[type='number'] { appearance: textfield; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

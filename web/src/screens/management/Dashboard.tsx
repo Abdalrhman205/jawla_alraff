@@ -91,7 +91,7 @@ export default function Dashboard({ me }: { me: Me }) {
             <h3 className="font-extrabold">الأصناف الأكثر نقصًا</h3>
             <p className="mt-1 text-sm text-muted">{me.role === 'manager' ? 'من آخر حصر لكل محل في التقارير المعتمدة.' : 'من آخر حصر لكل محل في التقارير المرسلة.'}</p>
             {!data.missing.length && <p className="mt-3 text-muted">{data.shelf.counted ? 'لا يوجد صنف ناقص.' : 'لا توجد تقارير في هذا الشهر بعد.'}</p>}
-            <ol className="mt-2 grid">{data.missing.map((m) => (
+            <ol className="mt-2 grid grid-cols-1">{data.missing.map((m) => (
               <li key={m.product.id} className="flex items-center gap-3 py-1.5">
                 <ProductImage product={m.product} className="size-12 shrink-0 rounded-lg" />
                 <span className="min-w-0 flex-1"><span className="flex justify-between gap-2 text-sm"><b className="truncate">{m.product.name} <span className="font-semibold text-muted">{m.product.packing}</span></b></span>

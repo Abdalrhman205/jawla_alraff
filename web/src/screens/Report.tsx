@@ -57,7 +57,7 @@ export default function Report({ me }: { me: Me }) {
         </section>}
         <section className={`rounded-2xl border border-line bg-white p-4 ${management ? 'order-last' : ''}`}>
           <div className="mb-3 flex items-center justify-between"><h2 className="font-extrabold">مسار التقرير</h2><StatusChip status={visit.status} /></div>
-          <ol className="grid gap-3 border-s-2 border-line ps-4">
+          <ol className="grid grid-cols-1 gap-3 border-s-2 border-line ps-4">
             {visit.status_changes.map((c) => <li key={c.id}><b className="block text-sm">{c.to_status === 'draft' ? 'أعاد المندوب فتحه للتعديل' : c.to_status === waitsFor[me.role] ? 'وصل إليك' : statusFor(c.to_status, me.role)}</b><span className="block text-sm text-muted">{c.user.name} · {dateTime(c.created_at)}</span>{c.note && <span className="block text-sm">{c.note}</span>}</li>)}
           </ol>
           {!management && visit.status === 'returned' && <button type="button" onClick={() => nav('/')} className="mt-3 min-h-11 font-bold text-link">صحّحه من زياراتي اليوم</button>}
