@@ -1,8 +1,8 @@
-import { ChevronLeft, CircleDashed, CloudUpload, LoaderCircle, MapPin, RotateCcw } from 'lucide-react'
+import { ChevronLeft, CircleDashed, CircleCheckBig, Hourglass, LoaderCircle, MapPin, RotateCcw, Store as StoreIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Alert, Button, Chip, Empty, Loading, StatusChip, SyncBadge, TopBar } from '../components/ui'
-import { counted, productsOf, startVisit, useCatalog, useDrafts, useOpenVisits, useSchedule, useWaiting } from '../lib/data'
+import { Alert, Button, Chip, Empty, Loading, StatusChip, Stats, TopBar } from '../components/ui'
+import { counted, productsOf, startVisit, useCatalog, useDrafts, useOpenVisits, useSchedule } from '../lib/data'
 import { longDate, shortDate, today } from '../lib/format'
 import { openForEditing } from '../lib/sync'
 import type { Assignment, Draft, Me } from '../lib/types'
@@ -13,10 +13,9 @@ export default function Home({ me }: { me: Me }) {
   const catalog = useCatalog()
   const drafts = useDrafts(me.id)
   const open = useOpenVisits()
-  const waiting = useWaiting(me.id)
   const [all, setAll] = useState(false)
   const [error, setError] = useState('')
-  if (!schedule || !drafts) return schedule === null ? <Shell me={me} waiting={waiting}><Empty>ستظهر محلاتك هنا بعد أول اتصال بالإنترنت.</Empty></Shell> : <Loading />
+  if (!schedule || !drafts) return schedule === null ? <Shell me={me}><Empty>جارٍ تحميل محلاتك. إن طال الانتظار فتأكد من الإنترنت.</Empty></Shell> : <Loading />
 
   const of = (a: Assignment) => drafts.filter((d) => d.storeId === a.store.id && d.companyId === a.company.id)
   // Only a report the server received counts as sent. A store nobody visited never does.
@@ -41,7 +40,7 @@ export default function Home({ me }: { me: Me }) {
   const list = all ? schedule : due
 
   return (
-    <Shell me={me} waiting={waiting} stats={[['محلات اليوم', due.length], ['أُرسلت', done], ['بقي', due.length - done]]}>
+    <Shell me={me} stats={[{ label: 'محلات اليوم', value: due.length, icon: <StoreIcon /> }, { label: 'أُرسلت', value: done, icon: <CircleCheckBig />, tone: 'text-ok' }, { label: 'بقي', value: due.length - done, icon: <Hourglass />, tone: 'text-warn' }]}>
       {error && <Alert>{error}</Alert>}
       {returned.map((r) => (
         <button key={r.id} type="button" onClick={() => resume(r.id)} className="flex w-full items-center gap-3 rounded-2xl border border-no/30 bg-no-soft p-4 text-start text-no">
@@ -65,7 +64,6 @@ export default function Home({ me }: { me: Me }) {
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((a) => {
           const mine = of(a)
-          const pending = mine.find((d) => d.submit)
           const active = mine.find((d) => !d.submit && d.returnReason === null && d.visitedOn === today() && counted(d) > 0)
           const remote = a.today.find((v) => v.status === 'draft' && !local.has(v.id) && open?.some((o) => o.id === v.id))
           const last = sent(a)[0]
@@ -77,16 +75,15 @@ export default function Home({ me }: { me: Me }) {
                   <b className="block truncate text-lg leading-snug">{a.store.name}</b>
                   <span className="flex items-center gap-1 text-sm text-muted"><MapPin className="size-3.5 shrink-0" />{a.store.market || 'بلا عنوان'} · {a.company.name}</span>
                 </span>
-                {pending ? <Chip tone="warn" icon={<CloudUpload />}>سيُرسل عند الاتصال</Chip>
-                  : active ? <Chip tone="warn" icon={<LoaderCircle />}>قيد الحصر</Chip>
+                {active ? <Chip tone="warn" icon={<LoaderCircle />}>قيد الحصر</Chip>
                   : back ? <StatusChip status="returned" />
-                  : last ? <StatusChip status={last.status} /> : <Chip tone="navy" icon={<CircleDashed />}>لم يُزر</Chip>}
+                  : last ? <StatusChip status={last.status} /> : <Chip tone="brand" icon={<CircleDashed />}>لم يُزر</Chip>}
               </button>
               <Target done={a.sent_this_month} target={a.monthly_target} />
-              {active ? <Button look="gold" onClick={() => nav(`/count/${active.id}`)}>أكمل الحصر ({counted(active)} من {total(active)})</Button>
-                : remote ? <Button look="gold" onClick={() => resume(remote.id)}>أكمل الحصر</Button>
-                : back ? <Button look="gold" onClick={() => resume(back.id)}>صحّح التقرير</Button>
-                : <Button look={last || pending ? 'line' : 'gold'} onClick={() => act(() => startVisit(a, me))}>{last || pending ? 'زيارة أخرى' : 'ابدأ الزيارة'}</Button>}
+              {active ? <Button look="accent" onClick={() => nav(`/count/${active.id}`)}>أكمل الحصر ({counted(active)} من {total(active)})</Button>
+                : remote ? <Button look="accent" onClick={() => resume(remote.id)}>أكمل الحصر</Button>
+                : back ? <Button look="accent" onClick={() => resume(back.id)}>صحّح التقرير</Button>
+                : <Button look={last ? 'line' : 'accent'} onClick={() => act(() => startVisit(a, me))}>{last ? 'زيارة أخرى' : 'ابدأ الزيارة'}</Button>}
             </li>
           )
         })}
@@ -99,19 +96,16 @@ export function Target({ done, target }: { done: number; target: number }) {
   return (
     <div>
       <div className="mb-1.5 flex justify-between text-sm"><span className="text-muted">زيارات هذا الشهر</span><b className="tnum">{done} من {target}</b></div>
-      <div className="flex gap-1" aria-hidden="true">{Array.from({ length: Math.min(target, 12) }, (_, i) => <i key={i} className={`h-1.5 flex-1 rounded-full ${i < Math.round((done / target) * Math.min(target, 12)) ? 'bg-navy' : 'bg-line'}`} />)}</div>
+      <div className="flex gap-1" aria-hidden="true">{Array.from({ length: Math.min(target, 12) }, (_, i) => <i key={i} className={`h-1.5 flex-1 rounded-full ${i < Math.round((done / target) * Math.min(target, 12)) ? 'bg-brand' : 'bg-line'}`} />)}</div>
     </div>
   )
 }
 
-function Shell({ me, waiting, stats, children }: { me: Me; waiting: number; stats?: [string, number][]; children: React.ReactNode }) {
+function Shell({ me, stats, children }: { me: Me; stats?: Parameters<typeof Stats>[0]['items']; children: React.ReactNode }) {
   return (
     <>
-      <TopBar title={`أهلًا ${me.name}`} sub={longDate(today())} end={<SyncBadge waiting={waiting} />}>
-        {stats && <dl className="mt-4 grid grid-cols-3 divide-x divide-white/15 rounded-2xl bg-white/8 py-3 text-center">
-          {stats.map(([label, value]) => <div key={label}><dd className="tnum text-3xl leading-tight font-black">{value}</dd><dt className="text-sm text-white/75">{label}</dt></div>)}
-        </dl>}
-      </TopBar>
+      <TopBar title={`أهلًا ${me.name}`} sub={longDate(today())} tall={!!stats} />
+      {stats && <Stats items={stats} />}
       <main className="mx-auto grid max-w-5xl gap-3 p-4 pb-28">{children}</main>
     </>
   )

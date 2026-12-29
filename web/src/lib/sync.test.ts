@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vitest'
 import { setTransport } from './api'
 import { db, setCache } from './db'
 import { emptyCount } from './format'
-import { edit, sync } from './sync'
+import { edit, send, sync } from './sync'
 import type { Draft } from './types'
 
 const me = { id: 1, role: 'rep' }
@@ -36,14 +36,16 @@ test('sends the visit, then its photos, then submits, and only then leaves the p
   expect(await db.drafts.count()).toBe(0)
   expect(await db.photos.count()).toBe(0)
 })
-test('a lost connection keeps everything and the next round continues', async () => {
-  await db.drafts.add(draft('a', { submit: 1 }))
+test('a lost connection keeps the count, says why, and waits for the rep to press send again', async () => {
+  await db.drafts.add(draft('a'))
   answer = (k) => { if (k.endsWith('submit')) throw new TypeError('network') }
-  await sync()
-  expect(await db.drafts.get('a')).toMatchObject({ submit: 1, dirty: 0 })
+  expect(await send('a')).toContain('الإنترنت مقطوع')
+  expect(await db.drafts.get('a')).toMatchObject({ submit: 0, dirty: 0 })
   log = []
   answer = () => undefined
   await sync()
+  expect(writes()).toEqual([])
+  expect(await send('a')).toBeNull()
   expect(writes()).toEqual(['POST visits/a/submit'])
   expect(await db.drafts.count()).toBe(0)
 })
@@ -61,11 +63,11 @@ test('a refused visit shows its reason and does not block the others', async () 
   await sync()
   expect(await db.drafts.toArray()).toMatchObject([{ id: 'a', submit: 0, error: 'هذا المحل غير معيّن لك.' }])
 })
-test('an ended session keeps the visit waiting', async () => {
+test('an ended session keeps the count', async () => {
   await db.drafts.add(draft('a', { submit: 1 }))
   answer = () => json({}, 401)
   await sync()
-  expect(await db.drafts.get('a')).toMatchObject({ submit: 1, dirty: 1, error: null })
+  expect(await db.drafts.get('a')).toMatchObject({ submit: 0, dirty: 1, error: null })
 })
 test('another rep on the same phone never sends this rep’s visits', async () => {
   await db.drafts.add(draft('a', { userId: 2, submit: 1 }))
@@ -73,7 +75,7 @@ test('another rep on the same phone never sends this rep’s visits', async () =
   expect(writes()).toEqual([])
   expect(await db.drafts.count()).toBe(1)
 })
-test('a report waiting to be sent cannot be edited', async () => {
+test('a report being sent cannot be edited', async () => {
   await db.drafts.add(draft('a', { submit: 1 }))
   await edit('a', (d) => { d.items = {} })
   expect(Object.keys((await db.drafts.get('a'))!.items)).toHaveLength(1)

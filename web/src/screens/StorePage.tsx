@@ -33,7 +33,7 @@ export default function StorePage({ me }: { me: Me }) {
         if (live) { setRows(data); setNote('') }
         await setCache(key, data)
       } catch (e) {
-        if (live) { setRows(saved ?? []); setNote(saved ? 'لا يوجد اتصال. هذا آخر سجل محفوظ على الهاتف.' : (e as Error).message) }
+        if (live) { setRows(saved ?? []); setNote(saved ? 'لا يوجد اتصال، وقد يكون هذا السجل قديمًا.' : (e as Error).message) }
       }
     })()
     return () => { live = false }
@@ -60,7 +60,7 @@ export default function StorePage({ me }: { me: Me }) {
         <section className="grid gap-4 rounded-2xl border border-line bg-white p-4">
           {a.store.phone && <a href={`tel:${a.store.phone}`} className="flex min-h-11 items-center gap-2 font-bold text-link"><Phone className="size-5" /><span dir="ltr">{a.store.phone}</span>{a.store.contact_name && <span className="font-normal text-muted">{a.store.contact_name}</span>}</a>}
           <Target done={a.sent_this_month} target={a.monthly_target} />
-          <Button look="gold" onClick={async () => nav(`/count/${await startVisit(a, me)}`)}>ابدأ زيارة جديدة</Button>
+          <Button look="accent" onClick={async () => nav(`/count/${await startVisit(a, me)}`)}>ابدأ زيارة جديدة</Button>
         </section>
         <h2 className="text-lg font-extrabold">سجل الزيارات</h2>
         {note && <Alert>{note}</Alert>}
@@ -75,7 +75,7 @@ export default function StorePage({ me }: { me: Me }) {
 }
 
 const Row = ({ date, count, onClick, children }: { date: string; count: number; onClick: () => void; children: React.ReactNode }) => (
-  <li><button type="button" onClick={onClick} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 text-start hover:border-navy">
+  <li><button type="button" onClick={onClick} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 text-start hover:border-brand">
     <span><b className="block">{longDate(date)}</b><span className="text-sm text-muted">{itemCount(count)}</span></span>{children}
   </button></li>
 )

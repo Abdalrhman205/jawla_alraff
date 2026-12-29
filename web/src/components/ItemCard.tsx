@@ -40,8 +40,8 @@ export const ItemCard = memo(function ItemCard({ product, count = emptyCount, ph
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" aria-pressed={yes} onClick={() => mark(true)} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 font-bold ${yes ? 'border-ok bg-ok text-white' : 'border-line text-ok'}`}><Check strokeWidth={3} className="size-5" />متوفر</button>
-        <button type="button" aria-pressed={no} onClick={() => mark(false)} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 font-bold ${no ? 'border-no bg-no text-white' : 'border-line text-no'}`}><X strokeWidth={3} className="size-5" />ناقص</button>
+        <button type="button" aria-pressed={yes} onClick={() => mark(true)} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 font-bold ${yes ? 'border-ok bg-ok text-white' : 'border-line text-ok'}`}><Check key={String(yes)} strokeWidth={3} className={`size-5 ${yes ? 'animate-pop' : ''}`} />متوفر</button>
+        <button type="button" aria-pressed={no} onClick={() => mark(false)} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 font-bold ${no ? 'border-no bg-no text-white' : 'border-line text-no'}`}><X key={String(no)} strokeWidth={3} className={`size-5 ${no ? 'animate-pop' : ''}`} />ناقص</button>
       </div>
 
       {(yes || no) && (
@@ -75,7 +75,7 @@ export const ItemCard = memo(function ItemCard({ product, count = emptyCount, ph
 
 function Stepper({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const step = (d: number) => onChange(String(Math.max(0, Math.min(99999, Number(value || 0) + d))))
-  const b = 'grid size-12 place-items-center rounded-xl bg-navy/8 text-navy active:bg-navy/20'
+  const b = 'grid size-12 place-items-center rounded-xl bg-brand/8 text-brand-deep active:bg-brand/20'
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="font-bold">{label}</span>

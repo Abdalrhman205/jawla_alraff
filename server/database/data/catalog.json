@@ -150,8 +150,8 @@
       "code": "HJ-0021",
       "name": "ماكسن بسكويت",
       "packing": "76 جرام (1×24)",
-      "image": "p2589.jpg",
-      "image_needs_review": true
+      "image": "p2577.jpg",
+      "image_needs_review": false
      },
      {
       "code": "HJ-0022",
@@ -218,8 +218,8 @@
       "code": "HJ-0030",
       "name": "ماكس ويفر",
       "packing": "1×30",
-      "image": null,
-      "image_needs_review": false
+      "image": "p2581.jpg",
+      "image_needs_review": true
      },
      {
       "code": "HJ-0031",
@@ -328,7 +328,7 @@
       "code": "HJ-0045",
       "name": "مومنت نكهات",
       "packing": "1×17",
-      "image": null,
+      "image": "p2610.jpg",
       "image_needs_review": false
      },
      {
@@ -758,14 +758,14 @@
       "code": "NW-0038",
       "name": "اليت ألوان",
       "packing": "5*1",
-      "image": null,
+      "image": "p3020.jpg",
       "image_needs_review": false
      },
      {
       "code": "NW-0039",
       "name": "اليت فولونتا مشكلة",
       "packing": "5*1",
-      "image": null,
+      "image": "p3029.jpg",
       "image_needs_review": false
      },
      {
@@ -786,7 +786,7 @@
       "code": "NW-0042",
       "name": "شيكولاتة مربعات قوبلانة بولندية",
       "packing": "60*4*1",
-      "image": null,
+      "image": "p3082.jpg",
       "image_needs_review": false
      },
      {
@@ -840,7 +840,7 @@
       "code": "NW-0049",
       "name": "رقائق الزبدة",
       "packing": "1.6 ك (1ص * 6 كيس)",
-      "image": null,
+      "image": "p3161.jpg",
       "image_needs_review": false
      }
     ]
@@ -929,7 +929,7 @@
       "code": "NW-0061",
       "name": "طياش حلوى كيس",
       "packing": "(1*8) 1 كيلو",
-      "image": null,
+      "image": "p3113.jpg",
       "image_needs_review": false
      },
      {
@@ -976,14 +976,14 @@
       "code": "NW-0067",
       "name": "علك 4 حبات متنوع",
       "packing": "1ص * 40 باكو * 50 ق",
-      "image": null,
+      "image": "p3137.jpg",
       "image_needs_review": false
      },
      {
       "code": "NW-0068",
       "name": "علك 5 شرائح نوفا متنوعة",
       "packing": "12*20",
-      "image": null,
+      "image": "p3143.jpg",
       "image_needs_review": false
      },
      {
@@ -1004,7 +1004,7 @@
       "code": "NW-0071",
       "name": "علكة 5 شرائح باطوق متنوعة",
       "packing": "باكو 50 * 1",
-      "image": null,
+      "image": "p3149.jpg",
       "image_needs_review": false
      },
      {
@@ -1182,7 +1182,7 @@
       "code": "NW-0095",
       "name": "حشوات كريمة",
       "packing": "بالوزن / كرتون",
-      "image": null,
+      "image": "p3060.jpg",
       "image_needs_review": false
      }
     ]

@@ -2,8 +2,8 @@ import { ArrowLeft, ChevronDown, Search } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { ItemCard } from '../components/ItemCard'
-import { Alert, Button, Empty, Loading, Sheet, SyncBadge, TopBar } from '../components/ui'
-import { counted, useCatalog, useDraft, usePhotos, useSchedule, useWaiting } from '../lib/data'
+import { Alert, Button, Empty, Loading, Sheet, TopBar } from '../components/ui'
+import { counted, useCatalog, useDraft, usePhotos, useSchedule } from '../lib/data'
 import { db, uuid } from '../lib/db'
 import { emptyCount, expiryState, itemCount, longDate, matches } from '../lib/format'
 import { edit, sync, syncSoon } from '../lib/sync'
@@ -18,7 +18,6 @@ export default function Count({ me }: { me: Me }) {
   const photos = usePhotos(id)
   const catalog = useCatalog()
   const schedule = useSchedule()
-  const waiting = useWaiting(me.id)
   const [cat, setCat] = useState(0)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('')
@@ -29,7 +28,7 @@ export default function Count({ me }: { me: Me }) {
     void edit(id, (d) => {
       const next = { ...emptyCount, ...d.items[pid], ...c }
       d.items[pid] = next.available === false ? { ...next, box: '', carton: '', expires: '' } : next
-    }).catch(() => setProblem('تعذّر الحفظ على الهاتف. قد تكون الذاكرة ممتلئة.'))
+    }).catch(() => setProblem('تعذّر حفظ التغيير. قد تكون ذاكرة الهاتف ممتلئة.'))
   }, [id])
   const addPhoto = useCallback(async (productId: number, file: File) => {
     try {
@@ -80,14 +79,14 @@ export default function Count({ me }: { me: Me }) {
   return (
     <>
       <div className="sticky top-0 z-20">
-        <TopBar title={a?.store.name ?? 'الحصر'} sub={<span className="tnum">{done} من {itemCount(total)}</span>} back="/" end={<SyncBadge waiting={waiting} />}>
-          <div role="progressbar" aria-label="تقدم الحصر" aria-valuenow={done} aria-valuemax={total} className="mt-3 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-gold transition-[width]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
+        <TopBar title={a?.store.name ?? 'الحصر'} sub={<span className="tnum">{done} من {itemCount(total)}</span>} back="/">
+          <div role="progressbar" aria-label="تقدم الحصر" aria-valuenow={done} aria-valuemax={total} className="mt-3 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
         </TopBar>
         <nav aria-label="الأقسام" className="border-b border-line bg-white">
           <div ref={chips} className="scroll-none mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 py-2">
             {company.categories.map((c, i) => {
               const on = !wide && i === cat
-              return <button key={c.id} type="button" aria-current={on || undefined} onClick={() => go(i)} className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${on ? 'bg-gold text-navy' : 'bg-ground text-ink'}`}>{c.name} <span className="tnum font-semibold opacity-75">{doneIn(i)}/{c.products.length}</span></button>
+              return <button key={c.id} type="button" aria-current={on || undefined} onClick={() => go(i)} className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${on ? 'bg-accent text-ink' : 'bg-ground text-ink'}`}>{c.name} <span className="tnum font-semibold opacity-75">{doneIn(i)}/{c.products.length}</span></button>
             })}
           </div>
         </nav>
@@ -119,7 +118,7 @@ export default function Count({ me }: { me: Me }) {
       <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-5xl gap-2 p-3">
           {!wide && cat < company.categories.length - 1 && <Button className="min-w-0 flex-1" onClick={() => go(cat + 1)}><span className="truncate">{company.categories[cat + 1]!.name}</span><ArrowLeft className="size-5 shrink-0" /></Button>}
-          <Button look="gold" className="flex-1 whitespace-nowrap max-[360px]:px-2 max-[360px]:text-sm" disabled={!done} onClick={() => nav(`/review/${id}`)}>المراجعة والإرسال</Button>
+          <Button look="accent" className="flex-1 whitespace-nowrap max-[360px]:px-2 max-[360px]:text-sm" disabled={!done} onClick={() => nav(`/review/${id}`)}>المراجعة والإرسال</Button>
         </div>
       </footer>
       {asking && <Sheet title="حذف هذه الزيارة؟" onClose={() => setAsking(false)}>

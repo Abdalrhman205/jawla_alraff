@@ -35,6 +35,8 @@ async function round() {
     await refresh()
     setState('idle')
   } catch (e) {
+    // Sending is always the rep's own action, so a report that did not arrive never goes out later by itself.
+    await db.drafts.where({ userId: me.id }).modify({ submit: 0 })
     setState(e instanceof OfflineError ? 'offline' : e instanceof ApiError && e.status === 401 ? 'auth' : 'error')
   }
 }
@@ -127,6 +129,7 @@ export async function login(username: string, password: string) {
   const previous = await getCache<Me>('me')
   if (previous && previous.id !== me.id) await db.cache.clear()
   await setCache('me', me)
+  setState('idle')
   void sync()
 }
 
@@ -154,6 +157,15 @@ export async function openForEditing(id: string, userId: number) {
       dirty: 0, submit: 0, discard: 0, error: null, updatedAt: Date.now(),
     })
   })
+}
+
+/** Sends one report now. Resolves to null when the server has it, or to the reason it does not. */
+export async function send(id: string): Promise<string | null> {
+  await db.drafts.update(id, { submit: 1, error: null })
+  await sync()
+  const left = await db.drafts.get(id)
+  if (!left) return null
+  return left.error ?? (state === 'offline' ? 'لم يُرسل التقرير لأن الإنترنت مقطوع. اتصل ثم اضغط إرسال مرة أخرى.' : 'لم يُرسل التقرير. أعد المحاولة بعد قليل.')
 }
 
 export async function edit(id: string, change: (d: Draft) => void) {

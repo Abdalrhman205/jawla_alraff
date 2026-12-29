@@ -12,16 +12,14 @@ setTransport(server.handle)
 setUrls(server.productImage, server.photo)
 
 function Demo() {
-  const [offline, setOffline] = useState(false)
   const [message, setMessage] = useState('')
-  const b = 'min-h-11 rounded-lg border border-navy/30 px-3 font-bold'
+  const b = 'min-h-11 rounded-lg border border-brand/30 px-3 font-bold'
   return (
     <>
-      <aside className="bg-gold-soft text-sm text-navy">
+      <aside className="bg-accent-soft text-sm text-brand-deep">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-2">
-          <b className="me-auto">نسخة تجربة: لا تُحفظ البيانات بعد إغلاقها</b>
-          <button type="button" className={b} aria-pressed={offline} onClick={() => { server.setOffline(!offline); setOffline(!offline); void sync() }}>{offline ? 'أعد الإنترنت' : 'اقطع الإنترنت'}</button>
-          <button type="button" className={b} onClick={() => { setMessage(server.supervisorReturns()); void sync() }}>جرّب إرجاع المشرف</button>
+          <b className="me-auto">نسخة تجربة ببيانات وهمية</b>
+          <button type="button" className={b} onClick={() => { setMessage(server.supervisorReturns()); void sync() }}>مثال: المشرف يطلب تصحيح تقرير</button>
           {message && <p role="status" className="w-full">{message}</p>}
         </div>
       </aside>

@@ -34,7 +34,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
   if (!res.ok) {
     const first = data?.errors && (Object.values(data.errors)[0] as string[])[0]
     const known: Record<number, string> = { 401: 'انتهت الجلسة. سجّل الدخول من جديد.', 413: 'الصورة أكبر من المسموح.', 429: 'محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.' }
-    throw new ApiError(res.status, known[res.status] ?? first ?? (res.status < 500 && data?.message) ?? 'حدث خطأ في الخادم. أعد المحاولة بعد قليل.')
+    throw new ApiError(res.status, known[res.status] ?? first ?? ((res.status < 500 && data?.message) || 'حدث خطأ في الخادم. أعد المحاولة بعد قليل.'))
   }
   return data as T
 }

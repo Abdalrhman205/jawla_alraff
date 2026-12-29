@@ -1,12 +1,11 @@
-import { AlertTriangle, CircleCheckBig, CloudOff, Send } from 'lucide-react'
+import { AlertTriangle, Camera, Check, CircleCheckBig, LoaderCircle, Send, X } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { ProductImage } from '../components/ProductImage'
-import { Alert, Button, Chip, Empty, Loading, TopBar } from '../components/ui'
+import { Alert, Button, Chip, Empty, Loading, Stats, TopBar } from '../components/ui'
 import { productsOf, useCatalog, useDraft, usePhotos, useSchedule } from '../lib/data'
-import { db } from '../lib/db'
 import { expiryState, itemCount, longDate, quantity } from '../lib/format'
-import { sync, useSyncState } from '../lib/sync'
+import { send } from '../lib/sync'
 import type { Count, Me, Product } from '../lib/types'
 
 export default function Review({ me }: { me: Me }) {
@@ -16,17 +15,13 @@ export default function Review({ me }: { me: Me }) {
   const photos = usePhotos(id)
   const catalog = useCatalog()
   const schedule = useSchedule()
-  const state = useSyncState()
+  const [problem, setProblem] = useState('')
   const [pressed, setPressed] = useState(false)
   if (draft === undefined || !catalog || !schedule) return <Loading />
 
   // The draft leaves the phone only after the server confirms, so its absence means it arrived.
-  if (pressed && !draft) return <Result icon={<CircleCheckBig className="size-16 text-ok" />} title="وصل التقرير إلى المشرف" text={`يراجعه ${me.manager?.name ?? 'المشرف'}، وسيصلك إشعار إن أرجعه إليك.`} />
-  if (draft?.submit) {
-    return state === 'syncing' ? <Result icon={<Send className="size-16 text-navy" />} title="جارٍ الإرسال" text="لا تغلق التطبيق حتى يكتمل رفع الصور." />
-      : state === 'auth' ? <Result icon={<CloudOff className="size-16 text-warn" />} title="التقرير محفوظ على هاتفك" text="انتهت الجلسة. سجّل الدخول من جديد ليُرسل التقرير." />
-      : <Result icon={<CloudOff className="size-16 text-warn" />} title="التقرير محفوظ على هاتفك" text="سيُرسل تلقائيًا عند رجوع الإنترنت وفتح التطبيق. لا تحتاج إلى إعادة الحصر." />
-  }
+  if (pressed && !draft) return <Result icon={<CircleCheckBig className="size-20 animate-pop text-ok" />} title="وصل التقرير إلى المشرف" text={`يراجعه ${me.manager?.name ?? 'المشرف'}، وسيصلك إشعار إن أرجعه إليك.`} />
+  if (draft?.submit) return <Result icon={<LoaderCircle className="size-16 animate-spin text-brand" />} title="جارٍ الإرسال" text="لا تغلق الصفحة حتى يكتمل رفع الصور." />
   if (!draft) return <><TopBar title="المراجعة" back="/" /><main className="p-4"><Empty>لا توجد زيارة مفتوحة هنا.</Empty></main></>
 
   const company = catalog.find((c) => c.id === draft.companyId)
@@ -41,13 +36,13 @@ export default function Review({ me }: { me: Me }) {
 
   return (
     <>
-      <TopBar title="المراجعة والإرسال" sub={`${store?.name ?? ''} · ${longDate(draft.visitedOn)}`} back={`/count/${id}`}>
-        <dl className="mt-4 grid grid-cols-4 divide-x divide-white/15 rounded-2xl bg-white/8 py-3 text-center">
-          {[['متوفر', yes.length], ['ناقص', no.length], ['صلاحية قريبة', near.length], ['صور', photos?.length ?? 0]].map(([k, v]) => <div key={k}><dd className="tnum text-2xl font-black">{v}</dd><dt className="text-xs text-white/75">{k}</dt></div>)}
-        </dl>
-      </TopBar>
+      <TopBar title="المراجعة والإرسال" sub={`${store?.name ?? ''} · ${longDate(draft.visitedOn)}`} back={`/count/${id}`} tall />
+      <Stats items={[
+        { label: 'متوفر', value: yes.length, icon: <Check />, tone: 'text-ok' }, { label: 'ناقص', value: no.length, icon: <X />, tone: 'text-no' },
+        { label: 'صلاحية قريبة', value: near.length, icon: <AlertTriangle />, tone: 'text-warn' }, { label: 'صور', value: photos?.length ?? 0, icon: <Camera /> },
+      ]} />
       <main className="mx-auto grid max-w-2xl gap-4 p-4 pb-32">
-        {draft.error && <Alert>{draft.error}</Alert>}
+        {(problem || draft.error) && <Alert>{problem || draft.error}</Alert>}
         {half.length > 0 && <Alert>أكمل الشهر والسنة في صلاحية: {half.map((r) => `${r.p.name} ${r.p.packing ?? ''}`.trim()).join('، ')}</Alert>}
         {left > 0 && <p className="flex items-start gap-2 rounded-xl bg-warn-soft p-3 text-sm font-semibold text-warn"><AlertTriangle className="mt-0.5 size-4 shrink-0" />لم يُحصر بعد: {itemCount(left)}. يمكنك الإرسال هكذا أو العودة للإكمال.</p>}
         <Group title="صلاحية قريبة أو منتهية" rows={near} />
@@ -56,10 +51,10 @@ export default function Review({ me }: { me: Me }) {
         <Button onClick={() => nav(`/count/${id}`)}>العودة للحصر</Button>
       </main>
       <footer className="fixed inset-x-0 bottom-0 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto max-w-2xl p-3"><Button look="gold" className="min-h-13 w-full text-lg" disabled={!rows.length || half.length > 0} onClick={async () => {
+        <div className="mx-auto max-w-2xl p-3"><Button look="accent" className="min-h-13 w-full text-lg" disabled={!rows.length || half.length > 0} onClick={async () => {
           setPressed(true)
-          await db.drafts.update(id, { submit: 1, error: null })
-          await sync()
+          setProblem('')
+          setProblem((await send(id)) ?? '')
         }}><Send className="size-5 -scale-x-100" />حفظ وإرسال إلى المشرف</Button></div>
       </footer>
     </>
@@ -89,5 +84,5 @@ export function Group({ title, rows }: { title: string; rows: { p: Product; c: C
 
 function Result({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   const nav = useNavigate()
-  return <main className="mx-auto grid min-h-dvh max-w-md content-center justify-items-center gap-4 p-6 text-center" aria-live="polite">{icon}<h1 className="text-2xl font-black">{title}</h1><p className="text-muted">{text}</p><Button look="gold" className="mt-2 w-full" onClick={() => nav('/', { replace: true })}>زياراتي اليوم</Button></main>
+  return <main className="mx-auto grid min-h-dvh max-w-md content-center justify-items-center gap-4 p-6 text-center" aria-live="polite">{icon}<h1 className="text-2xl font-black">{title}</h1><p className="text-muted">{text}</p><Button look="accent" className="mt-2 w-full" onClick={() => nav('/', { replace: true })}>زياراتي اليوم</Button></main>
 }

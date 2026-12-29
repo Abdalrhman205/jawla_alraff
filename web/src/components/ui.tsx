@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, Check, CloudOff, CloudUpload, LoaderCircle, LogIn, RotateCcw, X } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Check, LoaderCircle, RotateCcw, WifiOff, X } from 'lucide-react'
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { sync, useSyncState } from '../lib/sync'
@@ -6,16 +6,16 @@ import { statusText } from '../lib/format'
 import type { Status } from '../lib/types'
 
 const styles = {
-  gold: 'bg-gold text-navy hover:brightness-105',
-  navy: 'bg-navy text-white hover:bg-navy-2',
-  line: 'border border-line bg-white text-ink hover:border-navy',
+  accent: 'bg-accent text-ink hover:brightness-105',
+  brand: 'bg-brand text-white hover:bg-brand-deep',
+  line: 'border border-line bg-white text-ink hover:border-brand',
   danger: 'border border-no bg-white text-no hover:bg-no-soft',
 }
 export function Button({ look = 'line', className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { look?: keyof typeof styles }) {
   return <button type="button" {...props} className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 font-bold transition active:scale-[.98] disabled:opacity-50 ${styles[look]} ${className}`} />
 }
 
-const tones = { ok: 'bg-ok-soft text-ok', no: 'bg-no-soft text-no', warn: 'bg-warn-soft text-warn', navy: 'bg-navy/8 text-navy' }
+const tones = { ok: 'bg-ok-soft text-ok', no: 'bg-no-soft text-no', warn: 'bg-warn-soft text-warn', brand: 'bg-brand/8 text-brand-deep' }
 export function Chip({ tone, icon, children }: { tone: keyof typeof tones; icon: ReactNode; children: ReactNode }) {
   return <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap [&>svg]:size-3.5 ${tones[tone]}`}>{icon}{children}</span>
 }
@@ -24,34 +24,42 @@ export const StatusChip = ({ status }: { status: Status }) =>
   : status === 'draft' ? <Chip tone="warn" icon={<LoaderCircle />}>{statusText.draft}</Chip>
   : <Chip tone="ok" icon={<Check />}>{statusText[status]}</Chip>
 
-/** Says in words whether the work has reached the server. */
-export function SyncBadge({ waiting }: { waiting: number }) {
+/** Appears only when the server cannot be reached. */
+export function ConnectionBar() {
   const state = useSyncState()
-  const nav = useNavigate()
-  const [icon, text] =
-    state === 'syncing' && waiting ? [<LoaderCircle className="animate-spin" />, 'جارٍ الحفظ على الخادم']
-    : state === 'offline' ? [<CloudOff />, waiting ? 'محفوظ على الهاتف' : 'دون إنترنت']
-    : state === 'auth' ? [<LogIn />, 'سجّل الدخول للمزامنة']
-    : state === 'error' ? [<AlertTriangle />, 'تعذّرت المزامنة، أعد']
-    : waiting ? [<CloudUpload />, 'بانتظار المزامنة'] : [<Check />, 'محفوظ على الخادم']
+  if (state !== 'offline' && state !== 'error') return null
   return (
-    <button type="button" onClick={() => (state === 'auth' ? nav('/login') : void sync())} aria-live="polite"
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/12 px-3 text-xs font-bold text-white [&>svg]:size-4">
-      {icon}{text}
-    </button>
+    <div role="alert" className="sticky top-0 z-30 flex items-center justify-center gap-2 bg-no px-4 py-1 text-sm font-bold text-white">
+      {state === 'offline' ? <WifiOff className="size-4" /> : <AlertTriangle className="size-4" />}
+      {state === 'offline' ? 'لا يوجد اتصال بالإنترنت' : 'الخادم لا يستجيب'}
+      <button type="button" onClick={() => void sync()} className="min-h-11 px-2 underline">أعد المحاولة</button>
+    </div>
   )
 }
 
-export function TopBar({ title, sub, back, children, end }: { title: string; sub?: ReactNode; back?: string; end?: ReactNode; children?: ReactNode }) {
+export function Stats({ items }: { items: { label: string; value: number; icon: ReactNode; tone?: string }[] }) {
+  return (
+    <dl className="relative z-10 mx-auto -mt-9 flex w-[calc(100%-2rem)] max-w-5xl divide-x divide-line rounded-2xl bg-white py-3 shadow-md shadow-brand/10">
+      {items.map(({ label, value, icon, tone = 'text-brand-deep' }) => (
+        <div key={label} className="flex flex-1 flex-col items-center px-1 text-center">
+          <dd className={`flex items-center gap-1.5 text-2xl leading-tight font-black [&>svg]:size-5 ${tone}`}>{icon}<span className="tnum text-ink">{value}</span></dd>
+          <dt className="text-xs font-semibold text-muted">{label}</dt>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+export function TopBar({ title, sub, back, children, end, tall }: { tall?: boolean; title: string; sub?: ReactNode; back?: string; end?: ReactNode; children?: ReactNode }) {
   const nav = useNavigate()
   return (
-    <header className="bg-navy pt-[env(safe-area-inset-top)] text-white">
-      <div className="mx-auto max-w-5xl px-4 pt-3 pb-4">
+    <header className="bg-brand pt-[env(safe-area-inset-top)] text-white">
+      <div className={`mx-auto max-w-5xl px-4 pt-3 ${tall ? 'pb-14' : 'pb-4'}`}>
         <div className="flex items-center gap-2">
           {back && <button type="button" onClick={() => nav(back)} aria-label="رجوع" className="-ms-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-white/10"><ArrowRight /></button>}
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-xl leading-tight font-extrabold">{title}</h1>
-            {sub && <p className="truncate text-sm text-white/75">{sub}</p>}
+            {sub && <p className="truncate text-sm text-white/90">{sub}</p>}
           </div>
           {end}
         </div>
@@ -66,7 +74,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   useEffect(() => { ref.current?.showModal() }, [])
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && ref.current?.close()} aria-label={title}
-      className="mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-3xl bg-white p-0 text-ink backdrop:bg-navy/60 sm:mb-auto sm:rounded-3xl">
+      className="mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-3xl bg-white p-0 text-ink backdrop:bg-brand/60 sm:mb-auto sm:rounded-3xl">
       <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg font-extrabold">{title}</h2>

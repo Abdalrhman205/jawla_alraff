@@ -4,8 +4,6 @@ import catalog from '../../../server/database/data/catalog.json'
 import { today } from '../lib/format'
 import type { Assignment, Company, Me, Notice, Product, Status, Visit } from '../lib/types'
 
-let offline = false
-export const setOffline = (v: boolean) => { offline = v }
 export const productImage = (path: string) => images[path.split('/').pop()!] ?? ''
 const photos = new Map<string, string>()
 export const photo = (id: string) => photos.get(id) ?? ''
@@ -75,7 +73,6 @@ const refuse = (message: string, status: number) => reply({ message }, status)
 
 export async function handle(method: string, url: string, body?: unknown): Promise<Response> {
   await new Promise((r) => setTimeout(r, 250))
-  if (offline) throw new TypeError('offline')
   const { pathname, searchParams } = new URL(url, 'http://demo')
   const [, , a, id, b] = pathname.split('/')
   if (a === 'login' || a === 'me') return reply(me)
