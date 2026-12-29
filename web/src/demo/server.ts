@@ -16,7 +16,9 @@ const companies: Company[] = catalog.map((c, i) => ({
 const products = new Map<number, Product>(companies.flatMap((c) => c.categories.flatMap((k) => k.products.map((p) => [p.id, p] as const))))
 const me: Me = { id: 1, name: 'مندوب تجريبي', username: 'rep1', phone: null, role: 'rep', role_label: 'مندوب', manager: { id: 2, name: 'مشرف تجريبي', phone: null }, unread_notifications: 0 }
 const supervisor = me.manager!
-const stores = ['جهاد مول', 'مماش', 'مول طرابلس', 'سوق الكريمية', 'سوق الشاطئ', 'قرجي', 'سوق النخيل'].map((name, i) => ({ id: i + 1, name, market: 'طرابلس', contact_name: null, phone: null }))
+// Invented points around the city, only to show how the map works.
+const places = [[32.8925, 13.18], [32.879, 13.172], [32.8655, 13.196], [32.8735, 13.226], [32.8885, 13.243], [32.861, 13.151], [null, null]].map(([latitude, longitude]) => ({ latitude: latitude ?? null, longitude: longitude ?? null }))
+const stores = ['جهاد مول', 'مماش', 'مول طرابلس', 'سوق الكريمية', 'سوق الشاطئ', 'قرجي', 'سوق النخيل'].map((name, i) => ({ id: i + 1, name, market: 'طرابلس', contact_name: null, phone: null, ...places[i]! }))
 const visits = new Map<string, Visit>()
 const notices: Notice[] = []
 
@@ -37,6 +39,7 @@ for (const [i, days] of [[1, 6], [2, 9]] as const) {
   const v = blank(`00000000-0000-4000-8000-00000000000${i}`, i, 1)
   v.visited_on = ago(days)
   v.items = companies[0]!.categories.flatMap((c) => c.products).map((p, k) => ({ product_id: p.id, product: p, is_available: k % 5 !== i, box_qty: k % 5 !== i ? 4 + ((k * 7) % 20) : null, carton_qty: null, expires_on: null, note: null }))
+  v.submitted_at = v.visited_on
   move(v, 'submitted', me)
   move(v, 'approved', supervisor)
   visits.set(v.id, v)
@@ -57,13 +60,13 @@ function schedule(): Assignment[] {
   const month = today().slice(0, 7)
   return stores.map((store) => {
     const own = [...visits.values()].filter((v) => v.store_id === store.id)
-    const sent = own.filter((v) => !['draft', 'returned'].includes(v.status)).sort((a, b) => b.visited_on.localeCompare(a.visited_on))
+    const sent = own.filter((v) => !['draft', 'returned'].includes(v.status)).reverse().sort((a, b) => b.visited_on.localeCompare(a.visited_on))
     const last = sent[0]
     return {
       assignment_id: store.id, store, company: { id: 1, code: companies[0]!.code, name: companies[0]!.name }, weekdays: [6, 0, 1, 2, 3, 4], due_today: true, monthly_target: 4,
-      sent_this_month: sent.filter((v) => v.visited_on.startsWith(month)).length,
+      sent_this_month: own.filter((v) => v.submitted_at && v.visited_on.startsWith(month)).length,
       last_visit: last ? { id: last.id, visited_on: last.visited_on, items: last.items } : null,
-      today: own.filter((v) => v.visited_on === today()).map(({ id, visited_on, status }) => ({ id, visited_on, status })),
+      today: own.filter((v) => v.visited_on === today()).reverse().map(({ id, visited_on, status }) => ({ id, visited_on, status })),
     }
   })
 }
@@ -83,6 +86,10 @@ export async function handle(method: string, url: string, body?: unknown): Promi
     return reply(notices)
   }
   if (a === 'photos') { visits.forEach((v) => { v.photos = v.photos.filter((p) => p.id !== id) }); return new Response(null, { status: 204 }) }
+  if (a === 'stores') {
+    Object.assign(stores.find((s) => s.id === Number(id))!, body)
+    return reply(body)
+  }
   if (a !== 'visits') return new Response(null, { status: 204 })
   if (!id) {
     const store = searchParams.get('store_id')
@@ -111,6 +118,10 @@ export async function handle(method: string, url: string, body?: unknown): Promi
     photos.set(pid, src)
     v.photos.push({ id: pid, product_id: Number(form.get('product_id')) })
   }
-  if (b === 'submit' && v.status !== 'submitted') move(v, 'submitted', me)
+  if (b === 'reopen') {
+    if (v.status !== 'submitted') return refuse('اعتمد المشرف هذا التقرير، فلا يمكن تعديله.', 409)
+    move(v, 'draft', me)
+  }
+  if (b === 'submit' && v.status !== 'submitted') { v.submitted_at = new Date().toISOString(); move(v, 'submitted', me) }
   return reply(v)
 }

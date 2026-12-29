@@ -30,6 +30,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::put('visits/{visit}', [VisitController::class, 'save'])->whereUuid('visit');
         Route::delete('visits/{visit}', [VisitController::class, 'destroy'])->whereUuid('visit');
         Route::post('visits/{visit}/submit', [VisitController::class, 'submit'])->whereUuid('visit');
+        Route::post('visits/{visit}/reopen', [VisitController::class, 'reopen'])->whereUuid('visit');
+        Route::put('stores/{store}/location', [StoreController::class, 'locate'])->whereNumber('store');
         Route::post('visits/{visit}/photos', [VisitPhotoController::class, 'store'])->whereUuid('visit');
         Route::delete('photos/{photo}', [VisitPhotoController::class, 'destroy'])->whereUuid('photo');
     });

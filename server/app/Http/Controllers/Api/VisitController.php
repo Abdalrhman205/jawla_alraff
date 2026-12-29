@@ -105,7 +105,7 @@ class VisitController extends Controller
             if (! $visit) {
                 return [];
             }
-            abort_unless($visit->status === VisitStatus::Draft, 409, 'لا يمكن حذف تقرير أُرسل من قبل.');
+            abort_unless($visit->status === VisitStatus::Draft && ! $visit->submitted_at, 409, 'لا يمكن حذف تقرير أُرسل من قبل.');
             $paths = $visit->photos()->pluck('path')->all();
             $visit->delete();
 
@@ -119,6 +119,11 @@ class VisitController extends Controller
     public function submit(Request $request, string $visit)
     {
         return $this->full($this->workflow->submit($this->find($request, $visit), $request->user()));
+    }
+
+    public function reopen(Request $request, string $visit)
+    {
+        return $this->full($this->workflow->reopen($this->find($request, $visit), $request->user()));
     }
 
     public function approve(Request $request, string $visit)

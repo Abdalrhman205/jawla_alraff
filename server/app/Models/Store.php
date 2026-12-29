@@ -9,14 +9,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['supervisor_id', 'name', 'market', 'contact_name', 'phone', 'is_active'])]
+#[Fillable(['supervisor_id', 'name', 'market', 'contact_name', 'phone', 'latitude', 'longitude', 'is_active'])]
 class Store extends Model
 {
     protected $attributes = ['is_active' => true];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'latitude' => 'float', 'longitude' => 'float'];
     }
 
     public function supervisor(): BelongsTo

@@ -154,7 +154,7 @@ export async function openForEditing(id: string, userId: number) {
     await db.drafts.add({
       id, userId, storeId: v.store_id, companyId: v.company_id, visitedOn: v.visited_on.slice(0, 10), phone: v.phone ?? '', items,
       returnReason: v.status === 'returned' ? v.status_changes.findLast((c) => c.to_status === 'returned')?.note ?? '' : null,
-      dirty: 0, submit: 0, discard: 0, error: null, updatedAt: Date.now(),
+      sentBefore: v.submitted_at ? 1 : 0, dirty: 0, submit: 0, discard: 0, error: null, updatedAt: Date.now(),
     })
   })
 }
@@ -166,6 +166,13 @@ export async function send(id: string): Promise<string | null> {
   const left = await db.drafts.get(id)
   if (!left) return null
   return left.error ?? (state === 'offline' ? 'لم يُرسل التقرير لأن الإنترنت مقطوع. اتصل ثم اضغط إرسال مرة أخرى.' : 'لم يُرسل التقرير. أعد المحاولة بعد قليل.')
+}
+
+/** Goes back to a report sent today that the supervisor has not acted on yet. It stays the same visit. */
+export async function reopen(id: string, userId: number) {
+  await api('POST', `visits/${id}/reopen`)
+  await openForEditing(id, userId)
+  void sync()
 }
 
 export async function edit(id: string, change: (d: Draft) => void) {

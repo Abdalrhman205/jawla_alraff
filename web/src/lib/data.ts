@@ -27,9 +27,9 @@ export const productsOf = (company?: Company): Product[] => company?.categories.
 
 export async function startVisit(a: Assignment, me: Me): Promise<string> {
   // An untouched visit from today is reused, so tapping twice never leaves empty copies.
-  const empty = await db.drafts.where({ storeId: a.store.id }).filter((d) => d.userId === me.id && d.companyId === a.company.id && !d.submit && !d.discard && d.returnReason === null && !Object.keys(d.items).length && d.visitedOn === today()).first()
+  const empty = await db.drafts.where({ storeId: a.store.id }).filter((d) => d.userId === me.id && d.companyId === a.company.id && !d.submit && !d.discard && d.returnReason === null && !d.sentBefore && !Object.keys(d.items).length && d.visitedOn === today()).first()
   if (empty) return empty.id
   const id = uuid()
-  await db.drafts.add({ id, userId: me.id, storeId: a.store.id, companyId: a.company.id, visitedOn: today(), phone: a.store.phone ?? '', items: {}, returnReason: null, dirty: 0, submit: 0, discard: 0, error: null, updatedAt: Date.now() })
+  await db.drafts.add({ id, userId: me.id, storeId: a.store.id, companyId: a.company.id, visitedOn: today(), phone: a.store.phone ?? '', items: {}, returnReason: null, sentBefore: 0, dirty: 0, submit: 0, discard: 0, error: null, updatedAt: Date.now() })
   return id
 }

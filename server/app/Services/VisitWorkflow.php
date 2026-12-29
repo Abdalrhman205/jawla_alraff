@@ -23,6 +23,14 @@ class VisitWorkflow
         });
     }
 
+    /** The rep goes back to today's report before the supervisor has acted on it. It stays the same visit. */
+    public function reopen(Visit $visit, User $rep): Visit
+    {
+        return $this->move($visit, $rep, [VisitStatus::Submitted], VisitStatus::Draft, null, function (Visit $visit) {
+            abort_unless($visit->visited_on->isToday(), 409, 'يمكن الرجوع إلى زيارة اليوم فقط.');
+        });
+    }
+
     public function approve(Visit $visit, User $supervisor, ?string $note): Visit
     {
         return $this->move($visit, $supervisor, [VisitStatus::Submitted], VisitStatus::Approved, $note);

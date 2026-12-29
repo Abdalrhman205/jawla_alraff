@@ -154,6 +154,51 @@ class VisitsTest extends TestCase
         $this->as($this->rep)->deleteJson("/api/photos/{$photo['id']}")->assertConflict();
     }
 
+    public function test_one_visit_counts_once_however_often_it_is_resent(): void
+    {
+        $count = fn () => $this->as($this->rep)->getJson('/api/schedule')->json('0.sent_this_month');
+        $id = $this->draft([$this->available($this->p1)]);
+        $this->assertSame(0, $count());
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk();
+        $this->assertSame(1, $count());
+
+        // The rep goes back to it from the same market.
+        $this->as($this->rep)->postJson("/api/visits/$id/reopen")->assertOk()->assertJsonPath('status', 'draft');
+        $this->assertSame(1, $count());
+        $this->as($this->supervisor)->postJson("/api/visits/$id/approve")->assertNotFound();
+        $this->as($this->rep)->deleteJson("/api/visits/$id")->assertConflict();
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk();
+        $this->assertSame(1, $count());
+
+        $this->as($this->supervisor)->postJson("/api/visits/$id/return", ['note' => 'صحّح'])->assertOk();
+        $this->assertSame(1, $count());
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk();
+        $this->assertSame(1, $count());
+
+        // Once the supervisor approves it, it is closed to the rep.
+        $this->as($this->supervisor)->postJson("/api/visits/$id/approve")->assertOk();
+        $this->as($this->rep)->postJson("/api/visits/$id/reopen")->assertConflict();
+        $other = $this->draft([$this->available($this->p1)]);
+        $this->as($this->rep)->postJson("/api/visits/$other/submit")->assertOk();
+        $this->assertSame(2, $count());
+
+        Visit::whereKey($other)->update(['visited_on' => today()->subDay()]);
+        $this->as($this->rep)->postJson("/api/visits/$other/reopen")->assertConflict();
+    }
+
+    public function test_the_rep_records_a_store_location_once_and_the_supervisor_corrects_it(): void
+    {
+        $store = $this->store;
+        $place = ['latitude' => 32.8872, 'longitude' => 13.1913];
+        $outsider = User::factory()->create(['manager_id' => $this->supervisor->id]);
+        $this->as($outsider)->putJson("/api/stores/{$store->id}/location", $place)->assertNotFound();
+        $this->as($this->rep)->putJson("/api/stores/{$store->id}/location", ['latitude' => 200, 'longitude' => 1])->assertUnprocessable();
+        $this->as($this->rep)->putJson("/api/stores/{$store->id}/location", $place)->assertOk();
+        $this->as($this->rep)->getJson('/api/schedule')->assertJsonPath('0.store.latitude', 32.8872);
+        $this->as($this->rep)->putJson("/api/stores/{$store->id}/location", $place)->assertConflict();
+        $this->as($this->supervisor)->putJson("/api/stores/{$store->id}", ['name' => $store->name, 'latitude' => 32.9, 'longitude' => 13.2])->assertOk()->assertJsonPath('latitude', 32.9);
+    }
+
     public function test_only_an_unsent_draft_can_be_deleted(): void
     {
         $id = $this->draft([$this->available($this->p1)]);

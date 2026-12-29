@@ -1,6 +1,8 @@
 import { ChevronLeft, CircleDashed, CircleCheckBig, Hourglass, LoaderCircle, MapPin, RotateCcw, Store as StoreIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
+import { AgainSheet } from '../components/AgainSheet'
+import { DirectionsLink } from '../components/Directions'
 import { Alert, Button, Chip, Empty, Loading, StatusChip, Stats, TopBar } from '../components/ui'
 import { counted, productsOf, startVisit, useCatalog, useDrafts, useOpenVisits, useSchedule } from '../lib/data'
 import { longDate, shortDate, today } from '../lib/format'
@@ -15,6 +17,7 @@ export default function Home({ me }: { me: Me }) {
   const open = useOpenVisits()
   const [all, setAll] = useState(false)
   const [error, setError] = useState('')
+  const [again, setAgain] = useState<Assignment>()
   if (!schedule || !drafts) return schedule === null ? <Shell me={me}><Empty>جارٍ تحميل محلاتك. إن طال الانتظار فتأكد من الإنترنت.</Empty></Shell> : <Loading />
 
   const of = (a: Assignment) => drafts.filter((d) => d.storeId === a.store.id && d.companyId === a.company.id)
@@ -80,14 +83,18 @@ export default function Home({ me }: { me: Me }) {
                   : last ? <StatusChip status={last.status} /> : <Chip tone="brand" icon={<CircleDashed />}>لم يُزر</Chip>}
               </button>
               <Target done={a.sent_this_month} target={a.monthly_target} />
-              {active ? <Button look="accent" onClick={() => nav(`/count/${active.id}`)}>أكمل الحصر ({counted(active)} من {total(active)})</Button>
-                : remote ? <Button look="accent" onClick={() => resume(remote.id)}>أكمل الحصر</Button>
-                : back ? <Button look="accent" onClick={() => resume(back.id)}>صحّح التقرير</Button>
-                : <Button look={last ? 'line' : 'accent'} onClick={() => act(() => startVisit(a, me))}>{last ? 'زيارة أخرى' : 'ابدأ الزيارة'}</Button>}
+              <div className="flex gap-2">
+              {active ? <Button look="accent" className="flex-1" onClick={() => nav(`/count/${active.id}`)}>أكمل الحصر ({counted(active)} من {total(active)})</Button>
+                : remote ? <Button look="accent" className="flex-1" onClick={() => resume(remote.id)}>أكمل الحصر</Button>
+                : back ? <Button look="accent" className="flex-1" onClick={() => resume(back.id)}>صحّح التقرير</Button>
+                : <Button look={last ? 'line' : 'accent'} className="flex-1" onClick={() => (last ? setAgain(a) : act(() => startVisit(a, me)))}>{last ? 'زيارة أخرى' : 'ابدأ الزيارة'}</Button>}
+                <DirectionsLink store={a.store} />
+              </div>
             </li>
           )
         })}
       </ul>
+      {again && <AgainSheet a={again} me={me} onClose={() => setAgain(undefined)} />}
     </Shell>
   )
 }

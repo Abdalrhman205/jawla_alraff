@@ -1,6 +1,8 @@
 import { Phone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { AgainSheet } from '../components/AgainSheet'
+import { StoreLocation } from '../components/Directions'
 import { Alert, Button, Empty, Loading, StatusChip, TopBar } from '../components/ui'
 import { api } from '../lib/api'
 import { counted, startVisit, useDrafts, useSchedule } from '../lib/data'
@@ -18,6 +20,7 @@ export default function StorePage({ me }: { me: Me }) {
   const a = schedule?.find((x) => x.assignment_id === Number(id))
   const [rows, setRows] = useState<VisitRow[]>()
   const [note, setNote] = useState('')
+  const [again, setAgain] = useState(false)
   const storeId = a?.store.id
   const companyId = a?.company.id
 
@@ -60,8 +63,10 @@ export default function StorePage({ me }: { me: Me }) {
         <section className="grid gap-4 rounded-2xl border border-line bg-white p-4">
           {a.store.phone && <a href={`tel:${a.store.phone}`} className="flex min-h-11 items-center gap-2 font-bold text-link"><Phone className="size-5" /><span dir="ltr">{a.store.phone}</span>{a.store.contact_name && <span className="font-normal text-muted">{a.store.contact_name}</span>}</a>}
           <Target done={a.sent_this_month} target={a.monthly_target} />
-          <Button look="accent" onClick={async () => nav(`/count/${await startVisit(a, me)}`)}>ابدأ زيارة جديدة</Button>
+          <Button look="accent" onClick={async () => (a.today.some((v) => !['draft', 'returned'].includes(v.status)) ? setAgain(true) : nav(`/count/${await startVisit(a, me)}`))}>ابدأ زيارة</Button>
         </section>
+        <StoreLocation store={a.store} />
+        {again && <AgainSheet a={a} me={me} onClose={() => setAgain(false)} />}
         <h2 className="text-lg font-extrabold">سجل الزيارات</h2>
         {note && <Alert>{note}</Alert>}
         <ul className="grid gap-2">

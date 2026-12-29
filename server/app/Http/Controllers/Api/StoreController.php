@@ -33,6 +33,23 @@ class StoreController extends Controller
         return $store;
     }
 
+    /** A rep standing in the store may record where it is, once. Later corrections are the supervisor's. */
+    public function locate(Request $request, int $store)
+    {
+        $data = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        return DB::transaction(function () use ($request, $store, $data) {
+            $store = Store::visibleTo($request->user())->lockForUpdate()->findOrFail($store);
+            abort_if($store->latitude !== null, 409, 'موقع هذا المحل محفوظ من قبل. اطلب من المشرف تعديله.');
+            $store->update($data);
+
+            return $store->only('id', 'latitude', 'longitude');
+        });
+    }
+
     /** Assigns the store to a rep for one company. An earlier assignment is closed, not deleted, so its history stays. */
     public function assign(Request $request, Store $store)
     {
@@ -76,6 +93,8 @@ class StoreController extends Controller
             'market' => ['nullable', 'string', 'max:255'],
             'contact_name' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'is_active' => ['boolean'],
         ]);
     }

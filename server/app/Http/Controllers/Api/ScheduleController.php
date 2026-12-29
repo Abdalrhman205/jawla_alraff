@@ -15,7 +15,7 @@ class ScheduleController extends Controller
     {
         $rep = $request->user();
         $visits = Visit::where('rep_id', $rep->id)->whereDate('visited_on', '>=', today()->startOfMonth())
-            ->orderByDesc('visited_on')->get(['id', 'store_id', 'company_id', 'visited_on', 'status'])
+            ->orderByDesc('visited_on')->orderByDesc('submitted_at')->get(['id', 'store_id', 'company_id', 'visited_on', 'status', 'submitted_at'])
             ->groupBy(fn ($v) => $v->store_id.'-'.$v->company_id);
 
         return $rep->assignments()->active()->whereHas('store', fn ($q) => $q->where('is_active', true))
@@ -25,13 +25,13 @@ class ScheduleController extends Controller
 
                 return [
                     'assignment_id' => $a->id,
-                    'store' => $a->store->only('id', 'name', 'market', 'contact_name', 'phone'),
+                    'store' => $a->store->only('id', 'name', 'market', 'contact_name', 'phone', 'latitude', 'longitude'),
                     'company' => $a->company,
                     'weekdays' => $a->weekdays,
                     'due_today' => in_array(today()->dayOfWeek, $a->weekdays),
                     'monthly_target' => $a->monthly_target,
-                    // A store with no visit, or only an unsent draft, is not counted as done.
-                    'sent_this_month' => $mine->whereNotIn('status', [VisitStatus::Draft, VisitStatus::Returned])->count(),
+                    // One visit counts once, from the first time it is sent. Returning, reopening or resending it changes nothing.
+                    'sent_this_month' => $mine->whereNotNull('submitted_at')->count(),
                     'last_visit' => $this->lastVisit($a),
                     'today' => $mine->filter(fn ($v) => $v->visited_on->isToday())->values(),
                 ];

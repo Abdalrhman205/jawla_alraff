@@ -1,5 +1,5 @@
-import { Bell, CalendarCheck, UserRound } from 'lucide-react'
-import { useEffect } from 'react'
+import { Bell, CalendarCheck, Map as MapIcon, UserRound } from 'lucide-react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { ConnectionBar, Empty, Loading } from './components/ui'
 import { useMe } from './lib/data'
@@ -12,6 +12,8 @@ import Notices from './screens/Notices'
 import Report from './screens/Report'
 import Review from './screens/Review'
 import StorePage from './screens/StorePage'
+
+const MapPage = lazy(() => import('./screens/MapPage'))
 
 export default function App({ demo }: { demo?: boolean }) {
   const me = useMe()
@@ -29,6 +31,7 @@ export default function App({ demo }: { demo?: boolean }) {
       <Route element={<Tabs unread={me.unread_notifications} rep={rep} />}>
         <Route path="/" element={rep ? <Home me={me} /> : <main className="mx-auto max-w-md p-4 pt-20"><Empty>واجهة {me.role_label} تأتي في مرحلة لاحقة.</Empty></main>} />
         {rep && <Route path="/store/:id" element={<StorePage me={me} />} />}
+        {rep && <Route path="/map" element={<Suspense fallback={<Loading />}><MapPage /></Suspense>} />}
         {rep && <Route path="/notices" element={<Notices me={me} />} />}
         <Route path="/visit/:id" element={<Report />} />
         <Route path="/account" element={<Account me={me} />} />
@@ -42,7 +45,7 @@ export default function App({ demo }: { demo?: boolean }) {
 }
 
 function Tabs({ unread, rep }: { unread: number; rep: boolean }) {
-  const tabs = [{ to: '/', text: 'زياراتي', icon: CalendarCheck }, ...(rep ? [{ to: '/notices', text: 'الإشعارات', icon: Bell }] : []), { to: '/account', text: 'حسابي', icon: UserRound }]
+  const tabs = [{ to: '/', text: 'زياراتي', icon: CalendarCheck }, ...(rep ? [{ to: '/map', text: 'الخريطة', icon: MapIcon }, { to: '/notices', text: 'الإشعارات', icon: Bell }] : []), { to: '/account', text: 'حسابي', icon: UserRound }]
   return (
     <>
       <Outlet />

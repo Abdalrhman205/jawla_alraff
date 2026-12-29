@@ -15,7 +15,7 @@ export interface Me {
 export interface Product { id: number; code: string; name: string; packing: string | null; image_path: string | null }
 export interface Category { id: number; name: string; products: Product[] }
 export interface Company { id: number; code: string; name: string; categories: Category[] }
-export interface Store { id: number; name: string; market: string | null; contact_name: string | null; phone: string | null }
+export interface Store { id: number; name: string; market: string | null; contact_name: string | null; phone: string | null; latitude: number | null; longitude: number | null }
 export interface LastItem { product_id: number; is_available: boolean; box_qty: number | null; carton_qty: number | null }
 export interface VisitStub { id: string; visited_on: string; status: Status }
 
@@ -67,6 +67,8 @@ export interface Draft {
   phone: string
   items: Record<number, Count>
   returnReason: string | null
+  /** The supervisor has had it before, so it is already counted and cannot be deleted. */
+  sentBefore: 0 | 1
   /** Changed since the server last had it. */
   dirty: 0 | 1
   /** The rep pressed send; waits here until the server confirms. */

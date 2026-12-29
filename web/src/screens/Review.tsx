@@ -1,12 +1,13 @@
 import { AlertTriangle, Camera, Check, CircleCheckBig, LoaderCircle, Send, X } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { NextStore } from '../components/Directions'
 import { ProductImage } from '../components/ProductImage'
 import { Alert, Button, Chip, Empty, Loading, Stats, TopBar } from '../components/ui'
 import { productsOf, useCatalog, useDraft, usePhotos, useSchedule } from '../lib/data'
 import { expiryState, itemCount, longDate, quantity } from '../lib/format'
 import { send } from '../lib/sync'
-import type { Count, Me, Product } from '../lib/types'
+import type { Count, Me, Product, Store } from '../lib/types'
 
 export default function Review({ me }: { me: Me }) {
   const { id = '' } = useParams()
@@ -17,10 +18,12 @@ export default function Review({ me }: { me: Me }) {
   const schedule = useSchedule()
   const [problem, setProblem] = useState('')
   const [pressed, setPressed] = useState(false)
+  const place = useRef<Store>(undefined)
+  if (draft) place.current = schedule?.find((a) => a.store.id === draft.storeId)?.store
   if (draft === undefined || !catalog || !schedule) return <Loading />
 
   // The draft leaves the phone only after the server confirms, so its absence means it arrived.
-  if (pressed && !draft) return <Result icon={<CircleCheckBig className="size-20 animate-pop text-ok" />} title="وصل التقرير إلى المشرف" text={`يراجعه ${me.manager?.name ?? 'المشرف'}، وسيصلك إشعار إن أرجعه إليك.`} />
+  if (pressed && !draft) return <Result icon={<CircleCheckBig className="size-20 animate-pop text-ok" />} title="وصل التقرير إلى المشرف" text={`يراجعه ${me.manager?.name ?? 'المشرف'}، وسيصلك إشعار إن أرجعه إليك.`}><NextStore after={place.current} /></Result>
   if (draft?.submit) return <Result icon={<LoaderCircle className="size-16 animate-spin text-brand" />} title="جارٍ الإرسال" text="لا تغلق الصفحة حتى يكتمل رفع الصور." />
   if (!draft) return <><TopBar title="المراجعة" back="/" /><main className="p-4"><Empty>لا توجد زيارة مفتوحة هنا.</Empty></main></>
 
@@ -82,7 +85,7 @@ export function Group({ title, rows }: { title: string; rows: { p: Product; c: C
   )
 }
 
-function Result({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+function Result({ icon, title, text, children }: { icon: React.ReactNode; title: string; text: string; children?: React.ReactNode }) {
   const nav = useNavigate()
-  return <main className="mx-auto grid min-h-dvh max-w-md content-center justify-items-center gap-4 p-6 text-center" aria-live="polite">{icon}<h1 className="text-2xl font-black">{title}</h1><p className="text-muted">{text}</p><Button look="accent" className="mt-2 w-full" onClick={() => nav('/', { replace: true })}>زياراتي اليوم</Button></main>
+  return <main className="mx-auto grid min-h-dvh max-w-md content-center justify-items-center gap-4 p-6 text-center" aria-live="polite">{icon}<h1 className="text-2xl font-black">{title}</h1><p className="text-muted">{text}</p>{children}<Button look={children ? 'line' : 'accent'} className="mt-2 w-full" onClick={() => nav('/', { replace: true })}>زياراتي اليوم</Button></main>
 }

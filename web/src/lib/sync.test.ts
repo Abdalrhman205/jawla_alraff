@@ -12,7 +12,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const writes = () => log.filter((l) => !l.startsWith('GET'))
 const draft = (id: string, more: Partial<Draft> = {}): Draft => ({
   id, userId: 1, storeId: 1, companyId: 1, visitedOn: '2026-07-28', phone: '', items: { 5: { ...emptyCount, available: true, box: '4' } },
-  returnReason: null, dirty: 1, submit: 0, discard: 0, error: null, updatedAt: 1, ...more,
+  returnReason: null, sentBefore: 0, dirty: 1, submit: 0, discard: 0, error: null, updatedAt: 1, ...more,
 })
 
 beforeEach(async () => {

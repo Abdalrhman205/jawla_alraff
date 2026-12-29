@@ -93,6 +93,7 @@ export default function Count({ me }: { me: Me }) {
       </div>
       <main className="mx-auto grid max-w-5xl gap-3 p-4 pb-32">
         {draft.returnReason !== null && <Alert>سبب الإرجاع: {draft.returnReason || 'لم يُذكر سبب.'}</Alert>}
+        {!!draft.sentBefore && draft.returnReason === null && <p className="rounded-xl bg-white p-3 text-sm font-semibold text-brand-deep">أنت في زيارة اليوم نفسها، ولن تُحسب مرة ثانية. عدّل ثم أرسلها من جديد ليراها المشرف.</p>}
         {draft.error && <Alert>لم يقبل الخادم هذه الزيارة: {draft.error}</Alert>}
         {problem && <Alert>{problem}</Alert>}
         <details className="group rounded-2xl border border-line bg-white">
@@ -104,7 +105,7 @@ export default function Count({ me }: { me: Me }) {
             <label className="grid gap-1 font-bold">الهاتف<input type="tel" dir="ltr" maxLength={30} value={draft.phone} onChange={(e) => { const phone = e.target.value; void edit(id, (d) => { d.phone = phone }) }} className="h-12 min-w-0 rounded-xl border border-line px-3 text-right" /></label>
             <label className="grid gap-1 font-bold">تاريخ الزيارة<input type="date" value={draft.visitedOn} onChange={(e) => { const v = e.target.value; if (v) void edit(id, (d) => { d.visitedOn = v }) }} className="h-12 min-w-0 rounded-xl border border-line px-2" /></label>
           </div>
-          {draft.returnReason === null && <div className="border-t border-line p-2"><Button className="w-full border-0 text-no" onClick={() => setAsking(true)}>حذف هذه الزيارة</Button></div>}
+          {!draft.sentBefore && <div className="border-t border-line p-2"><Button className="w-full border-0 text-no" onClick={() => setAsking(true)}>حذف هذه الزيارة</Button></div>}
         </details>
         <div className="flex gap-2">
           <label className="relative min-w-0 flex-1"><Search className="absolute top-3.5 right-3 size-5 text-muted" /><input type="search" aria-label="بحث في الأصناف" placeholder="ابحث باسم الصنف أو وزنه" value={query} onChange={(e) => setQuery(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-white pr-10 pl-3" /></label>
