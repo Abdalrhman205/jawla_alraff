@@ -42,7 +42,7 @@ class VisitsTest extends TestCase
         $this->as($this->supervisor)->postJson("/api/stores/$id/assignments", $assign)->assertCreated();
         $this->as($this->rep)->getJson('/api/schedule')->assertJsonCount(2);
 
-        $outsider = User::factory()->create(['manager_id' => User::factory()->create(['role' => Role::Supervisor, 'manager_id' => $this->manager->id])->id]);
+        $outsider = User::factory()->create(['manager_id' => User::factory()->role(Role::Supervisor)->create(['manager_id' => $this->manager->id])->id]);
         $this->as($this->supervisor)->postJson("/api/stores/$id/assignments", ['rep_id' => $outsider->id] + $assign)->assertJsonValidationErrors('rep_id');
         $this->as($outsider)->getJson('/api/schedule')->assertJsonCount(0);
     }
@@ -101,7 +101,8 @@ class VisitsTest extends TestCase
         $this->draft([$this->available($this->p1)]);
         $this->as($this->rep)->getJson('/api/schedule')->assertJsonPath('0.sent_this_month', 0)->assertJsonCount(2, '0.today');
         $this->as($this->rep)->postJson("/api/visits/$first/submit")->assertOk();
-        $this->as($this->rep)->getJson('/api/schedule')->assertJsonPath('0.sent_this_month', 1)->assertJsonPath('0.monthly_target', 4);
+        $this->as($this->rep)->getJson('/api/schedule')->assertJsonPath('0.sent_this_month', 1)->assertJsonPath('0.monthly_target', 4)
+            ->assertJsonPath('0.last_visit.items.0.box_qty', 5);
     }
 
     public function test_bad_drafts_are_refused(): void
@@ -128,7 +129,7 @@ class VisitsTest extends TestCase
     {
         $id = $this->draft([$this->available($this->p1)]);
         $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk();
-        $otherSup = User::factory()->create(['role' => Role::Supervisor, 'manager_id' => $this->manager->id]);
+        $otherSup = User::factory()->role(Role::Supervisor)->create(['manager_id' => $this->manager->id]);
         $otherRep = User::factory()->create(['manager_id' => $otherSup->id]);
         $this->as($otherRep)->getJson("/api/visits/$id")->assertNotFound();
         $this->as($otherSup)->getJson("/api/visits/$id")->assertNotFound();

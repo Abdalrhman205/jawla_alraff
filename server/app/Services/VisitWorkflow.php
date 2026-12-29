@@ -84,7 +84,7 @@ class VisitWorkflow
             VisitStatus::Submitted => User::whereKey($visit->supervisor_id)->get(),
             VisitStatus::Returned => User::whereKey($visit->rep_id)->get(),
             VisitStatus::Approved => User::whereKey($visit->supervisor->manager_id)->get(),
-            VisitStatus::Raised => User::where('role', Role::GeneralManager)->where('is_active', true)->get(),
+            VisitStatus::Raised => User::role(Role::GeneralManager)->where('is_active', true)->get(),
             default => [],
         };
     }

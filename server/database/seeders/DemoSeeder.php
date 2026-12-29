@@ -15,8 +15,8 @@ class DemoSeeder extends Seeder
     {
         $account = fn (string $username, string $name, Role $role, ?User $manager = null) => User::firstOrCreate(
             ['username' => $username],
-            ['name' => $name, 'role' => $role, 'manager_id' => $manager?->id, 'password' => 'password'],
-        );
+            ['name' => $name, 'manager_id' => $manager?->id, 'password' => 'password'],
+        )->syncRoles($role);
         $gm = $account('gm1', 'مدير عام تجريبي', Role::GeneralManager);
         $manager = $account('mgr1', 'مدير تجريبي', Role::Manager, $gm);
         $supervisor = $account('sup1', 'مشرف تجريبي', Role::Supervisor, $manager);

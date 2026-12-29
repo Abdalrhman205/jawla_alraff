@@ -12,19 +12,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'username', 'phone', 'password', 'role', 'manager_id', 'is_active'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'username', 'phone', 'password', 'manager_id', 'is_active'])]
+#[Hidden(['password', 'remember_token', 'roles'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasRoles, Notifiable;
 
     protected $attributes = ['is_active' => true];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'role' => Role::class, 'is_active' => 'boolean'];
+        return ['password' => 'hashed', 'is_active' => 'boolean'];
     }
 
     public function manager(): BelongsTo
@@ -42,9 +43,10 @@ class User extends Authenticatable
         return $this->hasMany(Assignment::class, 'rep_id');
     }
 
-    public function hasRole(Role ...$roles): bool
+    /** Every account holds exactly one role. */
+    public function getRoleAttribute(): Role
     {
-        return in_array($this->role, $roles, true);
+        return Role::from($this->roles->sole()->name);
     }
 
     /** Users the viewer may see: their own reporting line, or everyone for the general manager. */

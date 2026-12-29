@@ -45,13 +45,13 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('visits/{visit}/raise', [VisitController::class, 'raise'])->whereUuid('visit')->middleware('role:manager');
     Route::post('visits/{visit}/seen', [VisitController::class, 'seen'])->whereUuid('visit')->middleware('role:general_manager');
 
-    Route::middleware('role:supervisor,manager,general_manager')->group(function () {
+    Route::middleware('role:supervisor|manager|general_manager')->group(function () {
         Route::get('users', [UserController::class, 'index']);
         Route::get('stores', [StoreController::class, 'index']);
         Route::get('expiring', ExpiryController::class);
     });
 
-    Route::middleware('role:supervisor,general_manager')->group(function () {
+    Route::middleware('role:supervisor|general_manager')->group(function () {
         Route::post('products', [ProductController::class, 'store']);
         Route::put('products/{product}', [ProductController::class, 'update']);
         Route::post('products/{product}/image', [ProductController::class, 'image']);

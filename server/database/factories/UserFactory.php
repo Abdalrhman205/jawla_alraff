@@ -15,7 +15,16 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'username' => fake()->unique()->numerify('user######'),
             'password' => 'password',
-            'role' => Role::Rep,
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->roles()->exists() || $user->assignRole(Role::Rep));
+    }
+
+    public function role(Role $role): static
+    {
+        return $this->afterCreating(fn (User $user) => $user->syncRoles($role));
     }
 }

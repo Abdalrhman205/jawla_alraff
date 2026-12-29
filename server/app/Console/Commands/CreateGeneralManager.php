@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class CreateGeneralManager extends Command
@@ -28,7 +29,7 @@ class CreateGeneralManager extends Command
             return self::FAILURE;
         }
 
-        User::create([...$validator->validated(), 'role' => Role::GeneralManager]);
+        DB::transaction(fn () => User::create($validator->validated())->assignRole(Role::GeneralManager));
         $this->info('أُنشئ حساب المدير العام.');
 
         return self::SUCCESS;

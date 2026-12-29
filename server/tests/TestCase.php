@@ -27,9 +27,9 @@ abstract class TestCase extends BaseTestCase
     protected function seedTeam(): void
     {
         $this->seed(CatalogSeeder::class);
-        $this->gm = User::factory()->create(['role' => Role::GeneralManager]);
-        $this->manager = User::factory()->create(['role' => Role::Manager, 'manager_id' => $this->gm->id]);
-        $this->supervisor = User::factory()->create(['role' => Role::Supervisor, 'manager_id' => $this->manager->id]);
+        $this->gm = User::factory()->role(Role::GeneralManager)->create([]);
+        $this->manager = User::factory()->role(Role::Manager)->create(['manager_id' => $this->gm->id]);
+        $this->supervisor = User::factory()->role(Role::Supervisor)->create(['manager_id' => $this->manager->id]);
         $this->rep = User::factory()->create(['manager_id' => $this->supervisor->id]);
         $this->hijaz = Company::where('code', 'HJ')->first();
         $this->store = $this->storeFor($this->supervisor, $this->rep);

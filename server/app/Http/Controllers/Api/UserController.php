@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -14,7 +15,8 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        return User::visibleTo($request->user())->with('manager:id,name')->orderBy('name')->get();
+        return User::visibleTo($request->user())->with('manager:id,name', 'roles')->orderBy('name')->get()
+            ->map(fn (User $user) => $this->present($user));
     }
 
     public function store(Request $request)
@@ -22,7 +24,7 @@ class UserController extends Controller
         $data = $request->validate($this->rules() + ['password' => ['required', Password::min(8)]]);
         $this->checkManager(Role::from($data['role']), $data['manager_id'] ?? null);
 
-        return User::create($data);
+        return response()->json($this->present($this->persist(new User, $data)), 201);
     }
 
     public function update(Request $request, User $user)
@@ -44,9 +46,22 @@ class UserController extends Controller
             throw ValidationException::withMessages(['role' => 'لا يمكنك إيقاف حسابك أو تغيير دورك.']);
         }
 
-        $user->update($data);
+        return $this->present($this->persist($user, $data));
+    }
 
-        return $user;
+    private function persist(User $user, array $data): User
+    {
+        return DB::transaction(function () use ($user, $data) {
+            $user->fill($data)->save();
+            $user->syncRoles($data['role']);
+
+            return $user;
+        });
+    }
+
+    private function present(User $user): array
+    {
+        return $user->toArray() + ['role' => $user->role, 'role_label' => $user->role->label()];
     }
 
     private function rules(?User $user = null): array
@@ -65,7 +80,7 @@ class UserController extends Controller
     {
         $expected = $role->reportsTo();
         $valid = $expected
-            ? User::whereKey($managerId)->where('role', $expected)->where('is_active', true)->exists()
+            ? User::role($expected)->whereKey($managerId)->where('is_active', true)->exists()
             : $managerId === null;
 
         if (! $valid) {

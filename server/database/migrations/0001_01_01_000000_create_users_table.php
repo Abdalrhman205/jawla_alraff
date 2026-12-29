@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('name');
             $table->string('username')->unique();
             $table->string('phone', 30)->nullable();
-            $table->string('role', 30)->index();
             $table->foreignId('manager_id')->nullable()->constrained('users')->restrictOnDelete();
             $table->boolean('is_active')->default(true);
             $table->string('password');

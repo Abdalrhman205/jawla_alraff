@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\Store;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -37,8 +38,7 @@ class StoreController extends Controller
     {
         $this->authorizeStore($request, $store);
         $data = $request->validate([
-            'rep_id' => ['required', Rule::exists('users', 'id')->where('role', Role::Rep->value)
-                ->where('manager_id', $request->user()->id)->where('is_active', true)],
+            'rep_id' => ['required', Rule::in(User::role(Role::Rep)->where('manager_id', $request->user()->id)->where('is_active', true)->pluck('id'))],
             'company_id' => ['required', 'exists:companies,id'],
             // 0 = Sunday … 6 = Saturday
             'weekdays' => ['required', 'array', 'min:1'],

@@ -76,7 +76,7 @@ class AccountsTest extends TestCase
 
     public function test_a_rep_with_stores_or_a_supervisor_with_a_team_cannot_be_moved_away(): void
     {
-        $other = User::factory()->create(['role' => Role::Supervisor, 'manager_id' => $this->manager->id]);
+        $other = User::factory()->role(Role::Supervisor)->create(['manager_id' => $this->manager->id]);
         $body = fn (User $u, array $change) => $change + $u->only('name', 'username', 'role', 'manager_id');
         $this->as($this->gm)->putJson("/api/users/{$this->rep->id}", $body($this->rep, ['manager_id' => $other->id]))->assertJsonValidationErrors('manager_id');
         $this->as($this->gm)->putJson("/api/users/{$this->supervisor->id}", $body($this->supervisor, ['is_active' => false]))->assertJsonValidationErrors('role');
@@ -85,7 +85,7 @@ class AccountsTest extends TestCase
 
     public function test_user_lists_follow_the_reporting_line(): void
     {
-        User::factory()->create(['role' => Role::Supervisor, 'manager_id' => User::factory()->create(['role' => Role::Manager, 'manager_id' => $this->gm->id])->id]);
+        User::factory()->role(Role::Supervisor)->create(['manager_id' => User::factory()->role(Role::Manager)->create(['manager_id' => $this->gm->id])->id]);
         $this->as($this->supervisor)->getJson('/api/users')->assertJsonCount(1);
         $this->as($this->manager)->getJson('/api/users')->assertJsonCount(2);
         $this->as($this->gm)->getJson('/api/users')->assertJsonCount(6);

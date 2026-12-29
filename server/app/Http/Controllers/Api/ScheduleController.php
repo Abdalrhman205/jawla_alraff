@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\VisitStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Assignment;
 use App\Models\Visit;
 use Illuminate\Http\Request;
 
@@ -31,8 +32,23 @@ class ScheduleController extends Controller
                     'monthly_target' => $a->monthly_target,
                     // A store with no visit, or only an unsent draft, is not counted as done.
                     'sent_this_month' => $mine->whereNotIn('status', [VisitStatus::Draft, VisitStatus::Returned])->count(),
+                    'last_visit' => $this->lastVisit($a),
                     'today' => $mine->filter(fn ($v) => $v->visited_on->isToday())->values(),
                 ];
             })->values();
+    }
+
+    /** The latest report sent for this store and company, by any rep, so the phone can show it while offline. */
+    private function lastVisit(Assignment $assignment): ?array
+    {
+        $visit = Visit::where('store_id', $assignment->store_id)->where('company_id', $assignment->company_id)
+            ->where('status', '!=', VisitStatus::Draft)->with('items')
+            ->orderByDesc('visited_on')->orderByDesc('submitted_at')->first();
+
+        return $visit ? [
+            'id' => $visit->id,
+            'visited_on' => $visit->visited_on->toDateString(),
+            'items' => $visit->items->map->only('product_id', 'is_available', 'box_qty', 'carton_qty')->values(),
+        ] : null;
     }
 }

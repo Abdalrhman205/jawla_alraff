@@ -2,5 +2,12 @@
 
 use Illuminate\Support\Facades\Route;
 
-// The interface arrives in the next phase; until then this confirms the server is up.
-Route::get('/', fn () => response()->json(['app' => 'جولة الرف', 'status' => 'يعمل'], options: JSON_UNESCAPED_UNICODE));
+Route::redirect('/', '/app/');
+
+// The interface is a static build. Any address inside it opens the same page, and the browser picks the screen.
+Route::get('/app/{path?}', function () {
+    $index = public_path('app/index.html');
+    abort_unless(is_file($index), 503, 'لم تُبنَ الواجهة بعد. شغّل npm run build داخل مجلد web.');
+
+    return response()->file($index, ['Cache-Control' => 'no-cache']);
+})->where('path', '.*');
