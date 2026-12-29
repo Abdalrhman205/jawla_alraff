@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\StoreController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VisitController;
 use App\Http\Controllers\Api\VisitPhotoController;
+use App\Http\Controllers\Api\WeekController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -27,6 +28,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::middleware('role:rep')->group(function () {
         Route::get('schedule', ScheduleController::class);
+        Route::get('week', WeekController::class);
         Route::put('visits/{visit}', [VisitController::class, 'save'])->whereUuid('visit');
         Route::delete('visits/{visit}', [VisitController::class, 'destroy'])->whereUuid('visit');
         Route::post('visits/{visit}/submit', [VisitController::class, 'submit'])->whereUuid('visit');

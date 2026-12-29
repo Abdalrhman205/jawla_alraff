@@ -1,9 +1,11 @@
+import { MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Alert, Loading, StatusChip, TopBar } from '../components/ui'
 import { api } from '../lib/api'
 import { getCache, setCache } from '../lib/db'
 import { dateTime, expiryState, longDate, statusText } from '../lib/format'
+import { distance, distanceText, located } from '../lib/geo'
 import type { Visit } from '../lib/types'
 import { photoUrl } from '../lib/urls'
 import { Group } from './Review'
@@ -41,11 +43,12 @@ export default function Report() {
           <ol className="grid gap-3 border-s-2 border-line ps-4">
             {visit.status_changes.map((c) => <li key={c.id}><b className="block text-sm">{statusText[c.to_status]}</b><span className="block text-sm text-muted">{c.user.name} · {dateTime(c.created_at)}</span>{c.note && <span className="block text-sm">{c.note}</span>}</li>)}
           </ol>
+          {visit.latitude != null && visit.longitude != null && <p className="mt-3 flex items-center gap-2 text-sm text-muted"><MapPin className="size-4 shrink-0" />{located(visit.store) ? `أُرسل على بعد ${distanceText(distance(visit.store, { latitude: visit.latitude, longitude: visit.longitude }))} من المحل` : 'أُرفق مكان الإرسال بالتقرير'}</p>}
           {visit.status === 'returned' && <button type="button" onClick={() => nav('/')} className="mt-3 min-h-11 font-bold text-link">صحّحه من زياراتي اليوم</button>}
         </section>
         <Group title="صلاحية قريبة أو منتهية" rows={near} />
         <Group title="أصناف ناقصة" rows={rows.filter((r) => !r.c.available)} />
-        <Group title="أصناف متوفرة" rows={rows.filter((r) => r.c.available)} />
+        <Group title="أصناف متوفرة" rows={rows.filter((r) => r.c.available && !expiryState(r.c.expires))} />
         {visit.photos.length > 0 && <section><h2 className="mb-2 font-extrabold">الصور ({visit.photos.length})</h2><ul className="grid grid-cols-3 gap-2">{visit.photos.map((p) => <li key={p.id}><img src={photoUrl(p.id)} alt={`صورة ${visit.items.find((i) => i.product_id === p.product_id)?.product.name ?? 'الرف'}`} loading="lazy" className="aspect-square w-full rounded-xl object-cover" /></li>)}</ul></section>}
       </main>
     </>

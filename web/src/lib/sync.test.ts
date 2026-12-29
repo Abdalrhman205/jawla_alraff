@@ -1,9 +1,9 @@
 import { beforeEach, expect, test } from 'vitest'
 import { setTransport } from './api'
-import { db, setCache } from './db'
-import { emptyCount } from './format'
+import { db, getCache, setCache } from './db'
+import { emptyCount, today } from './format'
 import { edit, send, sync } from './sync'
-import type { Draft } from './types'
+import type { Assignment, Draft } from './types'
 
 const me = { id: 1, role: 'rep' }
 let log: string[]
@@ -79,4 +79,15 @@ test('a report being sent cannot be edited', async () => {
   await db.drafts.add(draft('a', { submit: 1 }))
   await edit('a', (d) => { d.items = {} })
   expect(Object.keys((await db.drafts.get('a'))!.items)).toHaveLength(1)
+})
+
+test('a sent report shows as sent at once, even before the schedule is read again', async () => {
+  const row = { store: { id: 1 }, company: { id: 1 }, sent_this_month: 1, today: [] }
+  await setCache('schedule', [row, { ...row, store: { id: 2 } }])
+  await db.drafts.add(draft('a', { visitedOn: today() }))
+  answer = (k) => { if (k === 'GET me') throw new TypeError('network') }
+  expect(await send('a', { latitude: 32.8, longitude: 13.1 })).toBeNull()
+  const [one, two] = (await getCache<Assignment[]>('schedule'))!
+  expect(one).toMatchObject({ sent_this_month: 2, today: [{ id: 'a', status: 'submitted' }] })
+  expect(two).toMatchObject({ sent_this_month: 1, today: [] })
 })

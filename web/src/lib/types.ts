@@ -44,6 +44,8 @@ export interface Visit extends VisitStub {
   company_id: number
   phone: string | null
   submitted_at: string | null
+  latitude?: number | null
+  longitude?: number | null
   store: Store
   company: { id: number; code: string; name: string }
   rep: { id: number; name: string }
@@ -51,6 +53,13 @@ export interface Visit extends VisitStub {
   items: (LastItem & { expires_on: string | null; note: string | null; product: Product })[]
   photos: { id: string; product_id: number | null }[]
   status_changes: { id: number; from_status: Status; to_status: Status; note: string | null; created_at: string; user: { id: number; name: string } }[]
+}
+
+export interface Week {
+  from: string
+  visits: (VisitStub & { store_id: number; company_id: number; counted: number; missing: number; near: number; boxes: number; cartons: number })[]
+  missing: { product: Product; stores: string[] }[]
+  near: { product: Product; store: string; expires_on: string; box_qty: number | null; carton_qty: number | null }[]
 }
 
 export interface Notice { id: string; data: { message: string; note: string | null; visit_id: string; status: Status }; read_at: string | null; created_at: string }
@@ -67,6 +76,9 @@ export interface Draft {
   phone: string
   items: Record<number, Count>
   returnReason: string | null
+  /** Where the rep was when pressing send, if the phone knew. */
+  latitude?: number | null
+  longitude?: number | null
   /** The supervisor has had it before, so it is already counted and cannot be deleted. */
   sentBefore: 0 | 1
   /** Changed since the server last had it. */

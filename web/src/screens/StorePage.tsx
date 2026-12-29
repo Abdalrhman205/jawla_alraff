@@ -1,9 +1,9 @@
-import { Phone } from 'lucide-react'
+import { LoaderCircle, Phone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { AgainSheet } from '../components/AgainSheet'
 import { StoreLocation } from '../components/Directions'
-import { Alert, Button, Empty, Loading, StatusChip, TopBar } from '../components/ui'
+import { Alert, Button, Chip, Empty, Loading, StatusChip, TopBar } from '../components/ui'
 import { api } from '../lib/api'
 import { counted, startVisit, useDrafts, useSchedule } from '../lib/data'
 import { db, getCache, setCache } from '../lib/db'
@@ -70,7 +70,7 @@ export default function StorePage({ me }: { me: Me }) {
         <h2 className="text-lg font-extrabold">سجل الزيارات</h2>
         {note && <Alert>{note}</Alert>}
         <ul className="grid gap-2">
-          {mine.map((d) => <Row key={d.id} date={d.visitedOn} count={counted(d)} onClick={() => nav(`/${d.submit ? 'review' : 'count'}/${d.id}`)}><StatusChip status={d.returnReason !== null ? 'returned' : 'draft'} /></Row>)}
+          {mine.map((d) => <Row key={d.id} date={d.visitedOn} count={counted(d)} onClick={() => nav(`/${d.submit ? 'review' : 'count'}/${d.id}`)}>{d.submit ? <Chip tone="brand" icon={<LoaderCircle className="animate-spin" />}>جارٍ الإرسال</Chip> : <StatusChip status={d.returnReason !== null ? 'returned' : 'draft'} />}</Row>)}
           {rows?.filter((v) => !local.has(v.id)).map((v) => <Row key={v.id} date={v.visited_on} count={v.items_count} onClick={() => open(v)}><StatusChip status={v.status} /></Row>)}
         </ul>
         {!rows ? <Loading /> : !rows.length && !mine.length && !note && <Empty>لم تزر هذا المحل بعد.</Empty>}

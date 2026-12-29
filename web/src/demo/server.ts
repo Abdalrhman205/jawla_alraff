@@ -1,8 +1,8 @@
 /** Stands in for the Laravel server in the demo page, with the same addresses and answers. */
 import images from 'virtual:demo-images'
 import catalog from '../../../server/database/data/catalog.json'
-import { today } from '../lib/format'
-import type { Assignment, Company, Me, Notice, Product, Status, Visit } from '../lib/types'
+import { expiryState, today } from '../lib/format'
+import type { Assignment, Company, Me, Notice, Product, Status, Visit, Week } from '../lib/types'
 
 export const productImage = (path: string) => images[path.split('/').pop()!] ?? ''
 const photos = new Map<string, string>()
@@ -34,11 +34,11 @@ function blank(id: string, storeId: number, companyId: number): Visit {
   return { id, store_id: storeId, company_id: companyId, visited_on: today(), phone: null, status: 'draft', submitted_at: null, store: stores.find((s) => s.id === storeId)!, company: { id: c.id, code: c.code, name: c.name }, rep: { id: me.id, name: me.name }, supervisor, items: [], photos: [], status_changes: [] }
 }
 
-// One earlier visit to the first two stores, so "last visit" and the history have something to show.
-for (const [i, days] of [[1, 6], [2, 9]] as const) {
-  const v = blank(`00000000-0000-4000-8000-00000000000${i}`, i, 1)
+// Earlier visits, so "last visit", the history and the week have something to show.
+for (const [i, store, days] of [[1, 1, 6], [2, 2, 9], [3, 3, 1], [4, 4, 1], [5, 5, 1], [6, 6, 2], [7, 7, 2]] as const) {
+  const v = blank(`00000000-0000-4000-8000-00000000000${i}`, store, 1)
   v.visited_on = ago(days)
-  v.items = companies[0]!.categories.flatMap((c) => c.products).map((p, k) => ({ product_id: p.id, product: p, is_available: k % 5 !== i, box_qty: k % 5 !== i ? 4 + ((k * 7) % 20) : null, carton_qty: null, expires_on: null, note: null }))
+  v.items = companies[0]!.categories.flatMap((c) => c.products).map((p, k) => ({ product_id: p.id, product: p, is_available: k % 5 !== i, box_qty: k % 5 !== i ? 4 + ((k * 7) % 20) : null, carton_qty: null, expires_on: i > 2 && k % 23 === i ? monthEnd(ago(-20 * i).slice(0, 7)) : null, note: null }))
   v.submitted_at = v.visited_on
   move(v, 'submitted', me)
   move(v, 'approved', supervisor)
@@ -71,6 +71,23 @@ function schedule(): Assignment[] {
   })
 }
 
+function week(): Week {
+  const from = ago((new Date().getDay() + 1) % 7)
+  const sent = [...visits.values()].filter((v) => v.visited_on >= from && !['draft', 'returned'].includes(v.status)).reverse().sort((a, b) => b.visited_on.localeCompare(a.visited_on))
+  const near = (i: Visit['items'][number]) => i.is_available && !!expiryState(i.expires_on?.slice(0, 7) ?? '')
+  const seen = new Set<string>()
+  const latest = sent.flatMap((v) => v.items.map((item) => ({ item, store: v.store }))).filter((r) => { const k = `${r.store.id}-${r.item.product_id}`; return !seen.has(k) && seen.add(k) })
+  const missing = new Map<number, { product: Product; stores: string[] }>()
+  for (const { item, store } of latest) if (!item.is_available) missing.set(item.product_id, { product: item.product, stores: [...(missing.get(item.product_id)?.stores ?? []), store.name] })
+  const sum = (v: Visit, k: 'box_qty' | 'carton_qty') => v.items.reduce((t, i) => t + (i[k] ?? 0), 0)
+  return {
+    from,
+    visits: sent.map((v) => ({ id: v.id, store_id: v.store_id, company_id: v.company_id, visited_on: v.visited_on, status: v.status, counted: v.items.length, missing: v.items.filter((i) => !i.is_available).length, near: v.items.filter(near).length, boxes: sum(v, 'box_qty'), cartons: sum(v, 'carton_qty') })),
+    missing: [...missing.values()].sort((a, b) => b.stores.length - a.stores.length),
+    near: latest.filter((r) => near(r.item)).map(({ item, store }) => ({ product: item.product, store: store.name, expires_on: item.expires_on!, box_qty: item.box_qty, carton_qty: item.carton_qty })).sort((a, b) => a.expires_on.localeCompare(b.expires_on)),
+  }
+}
+
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 const refuse = (message: string, status: number) => reply({ message }, status)
 
@@ -80,6 +97,7 @@ export async function handle(method: string, url: string, body?: unknown): Promi
   const [, , a, id, b] = pathname.split('/')
   if (a === 'login' || a === 'me') return reply(me)
   if (a === 'schedule') return reply(schedule())
+  if (a === 'week') return reply(week())
   if (a === 'products') return reply(companies)
   if (a === 'notifications') {
     if (method === 'POST') { me.unread_notifications = 0; notices.forEach((x) => { x.read_at ??= new Date().toISOString() }) }
@@ -99,11 +117,12 @@ export async function handle(method: string, url: string, body?: unknown): Promi
   }
   let v = visits.get(id)
   if (method === 'PUT') {
-    const d = body as { store_id: number; company_id: number; visited_on: string; phone: string | null; items: { product_id: number; is_available: boolean; box_qty: number | null; carton_qty: number | null; expires: string | null; note: string | null }[] }
+    const d = body as { store_id: number; company_id: number; visited_on: string; phone: string | null; latitude?: number; longitude?: number; items: { product_id: number; is_available: boolean; box_qty: number | null; carton_qty: number | null; expires: string | null; note: string | null }[] }
     v ??= blank(id, d.store_id, d.company_id)
     if (v.status !== 'draft' && v.status !== 'returned') return refuse('أُرسل هذا التقرير ولا يمكن تعديله.', 409)
     v.visited_on = d.visited_on
     v.phone = d.phone
+    if (d.latitude !== undefined) Object.assign(v, { latitude: d.latitude, longitude: d.longitude })
     v.items = d.items.map(({ expires, ...i }) => ({ ...i, expires_on: expires && monthEnd(expires), product: products.get(i.product_id)! }))
     visits.set(id, v)
   } else if (method === 'DELETE') {

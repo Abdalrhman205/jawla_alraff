@@ -68,17 +68,19 @@ export default function Home({ me }: { me: Me }) {
         {list.map((a) => {
           const mine = of(a)
           const active = mine.find((d) => !d.submit && d.returnReason === null && d.visitedOn === today() && counted(d) > 0)
+          const sending = mine.some((d) => d.submit)
           const remote = a.today.find((v) => v.status === 'draft' && !local.has(v.id) && open?.some((o) => o.id === v.id))
           const last = sent(a)[0]
           const back = returned.find((r) => r.storeId === a.store.id && r.companyId === a.company.id)
           return (
-            <li key={a.assignment_id} className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
+            <li key={a.assignment_id} className={`flex flex-col gap-3 rounded-2xl border bg-white p-4 ${last && !active && !back ? 'border-ok/50' : 'border-line'}`}>
               <button type="button" onClick={() => nav(`/store/${a.assignment_id}`)} className="flex items-start gap-2 text-start">
                 <span className="min-w-0 flex-1">
                   <b className="block truncate text-lg leading-snug">{a.store.name}</b>
                   <span className="flex items-center gap-1 text-sm text-muted"><MapPin className="size-3.5 shrink-0" />{a.store.market || 'بلا عنوان'} · {a.company.name}</span>
                 </span>
-                {active ? <Chip tone="warn" icon={<LoaderCircle />}>قيد الحصر</Chip>
+                {sending ? <Chip tone="brand" icon={<LoaderCircle className="animate-spin" />}>جارٍ الإرسال</Chip>
+                  : active ? <Chip tone="warn" icon={<CircleDashed />}>{active.sentBefore ? 'تعديل لم يُرسل' : 'قيد الحصر'}</Chip>
                   : back ? <StatusChip status="returned" />
                   : last ? <StatusChip status={last.status} /> : <Chip tone="brand" icon={<CircleDashed />}>لم يُزر</Chip>}
               </button>

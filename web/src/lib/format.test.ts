@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { digits, expiryState, itemCount, matches, quantity } from './format'
+import { daysLeft, digits, expiryState, itemCount, matches, quantity } from './format'
 
 test('expiry uses the last day of the month and a three month window', () => {
   const now = new Date(2026, 6, 28)
@@ -25,4 +25,11 @@ test('quantity text', () => {
   expect(quantity(12, null)).toBe('12 علبة')
   expect(quantity('3', '2')).toBe('3 علبة و2 كرتون')
   expect(quantity(null, null)).toBe('')
+})
+
+test('days left counts to the last day of the month', () => {
+  expect(daysLeft('2026-12', new Date(2026, 11, 29))).toBe('باقي يومان')
+  expect(daysLeft('2027-01', new Date(2026, 11, 29))).toBe('باقي 33 يومًا')
+  expect(daysLeft('2026-12', new Date(2026, 11, 31))).toBe('ينتهي اليوم')
+  expect(daysLeft('2026-11', new Date(2026, 11, 1))).toBe('منتهي الصلاحية')
 })

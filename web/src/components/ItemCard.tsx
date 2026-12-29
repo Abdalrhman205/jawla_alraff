@@ -1,6 +1,6 @@
 import { AlertTriangle, Camera, Check, Minus, NotebookPen, Plus, X } from 'lucide-react'
 import { memo, useEffect, useRef, useState } from 'react'
-import { digits, emptyCount, expiryState, quantity } from '../lib/format'
+import { daysLeft, digits, emptyCount, expiryState, quantity } from '../lib/format'
 import type { Count, LastItem, Photo, Product } from '../lib/types'
 import { photoUrl } from '../lib/urls'
 import { ProductImage } from './ProductImage'
@@ -8,6 +8,8 @@ import { Button, Sheet } from './ui'
 
 interface Props {
   product: Product
+  /** One short row: the marks first, and the details only when asked for. */
+  quick?: boolean
   count?: Count
   photos: Photo[]
   last?: LastItem
@@ -16,10 +18,11 @@ interface Props {
   onRemovePhoto: (photo: Photo) => void
 }
 
-export const ItemCard = memo(function ItemCard({ product, count = emptyCount, photos, last, onChange, onPhoto, onRemovePhoto }: Props) {
+export const ItemCard = memo(function ItemCard({ product, quick, count = emptyCount, photos, last, onChange, onPhoto, onRemovePhoto }: Props) {
   const set = (change: Partial<Count>) => onChange(product.id, change)
   const [noting, setNoting] = useState(false)
   const [carton, setCarton] = useState(false)
+  const [open, setOpen] = useState(false)
   const [zoom, setZoom] = useState(false)
   const [busy, setBusy] = useState(false)
   const input = useRef<HTMLInputElement>(null)
@@ -28,30 +31,35 @@ export const ItemCard = memo(function ItemCard({ product, count = emptyCount, ph
   const state = yes ? expiryState(count.expires) : null
   const mark = (v: boolean) => { navigator.vibrate?.(10); set({ available: count.available === v ? null : v }) }
 
+  const markButton = (v: boolean, on: boolean) => {
+    const Icon = v ? Check : X
+    const color = v ? (on ? 'border-ok bg-ok text-white' : 'border-line text-ok') : on ? 'border-no bg-no text-white' : 'border-line text-no'
+    return <button type="button" aria-pressed={on} onClick={() => mark(v)} className={`flex items-center justify-center rounded-xl border-2 font-bold ${quick ? 'size-14 shrink-0 flex-col text-xs' : 'min-h-12 gap-2'} ${color}`}><Icon key={String(on)} strokeWidth={3} className={`size-5 ${on ? 'animate-pop' : ''}`} />{v ? 'متوفر' : 'ناقص'}</button>
+  }
+
   return (
-    <article className={`rounded-2xl border-2 bg-white p-3 ${yes ? 'border-ok/50' : no ? 'border-no/50' : 'border-line'}`}>
-      <div className="flex gap-3">
-        <button type="button" onClick={() => setZoom(true)} aria-label={`تكبير صورة ${product.name}`} className="shrink-0"><ProductImage product={product} className="size-22 rounded-xl border border-line" /></button>
+    <article className={`rounded-2xl border-2 bg-white ${quick ? 'p-2' : 'p-3'} ${yes ? 'border-ok/50' : no ? 'border-no/50' : 'border-line'}`}>
+      <div className={`flex gap-2.5 ${quick ? 'items-center' : ''}`}>
+        <button type="button" onClick={() => setZoom(true)} aria-label={`تكبير صورة ${product.name}`} className="shrink-0"><ProductImage product={product} className={`${quick ? 'size-14' : 'size-22'} rounded-xl border border-line`} /></button>
         <div className="min-w-0 flex-1">
-          <h3 className="leading-snug font-bold">{product.name}</h3>
+          <h3 className={`leading-snug font-bold ${quick ? 'text-sm' : ''}`}>{product.name}</h3>
           {product.packing && <p className="text-sm font-semibold text-ink/80">{product.packing}</p>}
-          {last && <p className="mt-1 text-sm text-link">آخر زيارة: {last.is_available ? quantity(last.box_qty, last.carton_qty) || 'متوفر' : 'ناقص'}</p>}
+          {quick && yes && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-11 text-start text-sm font-bold text-link">{quantity(count.box, count.carton) || 'الكمية والصلاحية'}</button>}
+          {last && !(quick && yes) && <p className="mt-1 text-sm text-link">آخر زيارة: {last.is_available ? quantity(last.box_qty, last.carton_qty) || 'متوفر' : 'ناقص'}</p>}
         </div>
+        {quick && <>{markButton(true, yes)}{markButton(false, no)}</>}
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" aria-pressed={yes} onClick={() => mark(true)} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 font-bold ${yes ? 'border-ok bg-ok text-white' : 'border-line text-ok'}`}><Check key={String(yes)} strokeWidth={3} className={`size-5 ${yes ? 'animate-pop' : ''}`} />متوفر</button>
-        <button type="button" aria-pressed={no} onClick={() => mark(false)} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 font-bold ${no ? 'border-no bg-no text-white' : 'border-line text-no'}`}><X key={String(no)} strokeWidth={3} className={`size-5 ${no ? 'animate-pop' : ''}`} />ناقص</button>
-      </div>
+      {!quick && <div className="mt-3 grid grid-cols-2 gap-2">{markButton(true, yes)}{markButton(false, no)}</div>}
 
-      {(yes || no) && (
+      {(yes || no) && (!quick || open) && (
         <div className="mt-3 grid gap-3">
           {yes && <>
             <Stepper label="الكمية بالعلبة" value={count.box} onChange={(box) => set({ box })} />
             {carton || count.carton ? <Stepper label="بالكرتون" value={count.carton} onChange={(v) => set({ carton: v })} />
               : <button type="button" onClick={() => setCarton(true)} className="min-h-11 justify-self-start font-bold text-link">+ أضف كمية بالكرتون</button>}
             <Expiry value={count.expires} onChange={(expires) => set({ expires })} />
-            {state && <p className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold ${state === 'expired' ? 'bg-no-soft text-no' : 'bg-warn-soft text-warn'}`}><AlertTriangle className="size-4 shrink-0" />{state === 'expired' ? 'منتهي الصلاحية' : 'صلاحية قريبة: أقل من 3 أشهر'}</p>}
+            {state && <p className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold ${state === 'expired' ? 'bg-no-soft text-no' : 'bg-warn-soft text-warn'}`}><AlertTriangle className="size-4 shrink-0" />{state === 'expired' ? 'منتهي الصلاحية' : `صلاحية قريبة: ${daysLeft(count.expires)}`}</p>}
           </>}
           <div className="grid grid-cols-2 gap-2">
             <Button onClick={() => input.current?.click()} disabled={busy}><Camera className="size-5" />{busy ? 'جارٍ الحفظ' : photos.length ? 'صورة أخرى' : 'التقط صورة'}</Button>

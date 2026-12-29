@@ -227,4 +227,22 @@ class VisitsTest extends TestCase
         $this->as($this->supervisor)->getJson('/api/expiring')->assertJsonCount(1)->assertJsonPath('0.product.id', $this->p2);
         $this->as($this->rep)->getJson('/api/expiring')->assertForbidden();
     }
+
+    public function test_the_week_shows_only_what_the_rep_sent_and_the_latest_state_of_each_shelf(): void
+    {
+        $missing = ['product_id' => $this->p2, 'is_available' => false];
+        $first = $this->draft([$this->available($this->p1, today()->format('Y-m')), $missing]);
+        $this->as($this->rep)->getJson('/api/week')->assertOk()->assertJsonCount(0, 'visits');
+        $this->as($this->rep)->postJson("/api/visits/$first/submit")->assertOk();
+        $this->as($this->rep)->getJson('/api/week')->assertJsonCount(1, 'visits')
+            ->assertJsonPath('visits.0.missing', 1)->assertJsonPath('visits.0.near', 1)->assertJsonPath('visits.0.boxes', 5)
+            ->assertJsonPath('missing.0.product.id', $this->p2)->assertJsonPath('missing.0.stores', [$this->store->name])
+            ->assertJsonPath('near.0.product.id', $this->p1);
+
+        $this->travel(1)->minutes();
+        $second = $this->draft([$this->available($this->p1), $this->available($this->p2)]);
+        $this->as($this->rep)->postJson("/api/visits/$second/submit")->assertOk();
+        $this->as($this->rep)->getJson('/api/week')->assertJsonCount(2, 'visits')->assertJsonCount(0, 'missing')->assertJsonCount(0, 'near');
+        $this->as($this->supervisor)->getJson('/api/week')->assertForbidden();
+    }
 }

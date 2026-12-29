@@ -22,6 +22,14 @@ export function expiryState(month: string, now = new Date()): 'expired' | 'near'
   return end <= limit ? 'near' : null
 }
 
+const dayCount = (n: number) => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يومًا`)
+/** How long until the last day of the expiry month. */
+export function daysLeft(month: string, now = new Date()): string {
+  const [y, m] = month.split('-').map(Number)
+  const n = Math.round((Date.UTC(y!, m!, 0) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5)
+  return n < 0 ? 'منتهي الصلاحية' : n === 0 ? 'ينتهي اليوم' : `باقي ${dayCount(n)}`
+}
+
 const strip = (s: string) =>
   s.toLowerCase().replace(/[\u064b-\u065f\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
 /** Every typed word must appear, whatever its spelling of hamza, ta marbuta or digits. */
@@ -35,6 +43,8 @@ export const quantity = (box: number | null | '' | string, carton: number | null
 /** Arabic counts the noun differently for one, two, three to ten, and above. */
 export const itemCount = (n: number) => (n === 1 ? 'صنف واحد' : n === 2 ? 'صنفان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} أصناف` : n % 100 > 10 ? `${n} صنفًا` : `${n} صنف`)
 
+export const storeCount = (n: number) => (n === 1 ? 'محل واحد' : n === 2 ? 'محلان' : n <= 10 ? `${n} محلات` : `${n} محلًا`)
+
 export const statusText: Record<Status, string> = {
-  draft: 'مسودة', submitted: 'بانتظار المشرف', returned: 'مُرجع إليك', approved: 'عند المدير', raised: 'عند المدير العام', seen: 'اطّلع عليه المدير العام',
+  draft: 'مسودة', submitted: 'أُرسل إلى المشرف', returned: 'مُرجع إليك', approved: 'عند المدير', raised: 'عند المدير العام', seen: 'اطّلع عليه المدير العام',
 }
