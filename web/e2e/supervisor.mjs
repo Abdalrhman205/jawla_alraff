@@ -82,7 +82,7 @@ assert.ok(await page.getByRole('button', { name: 'إرجاع إلى المندو
 await page.getByRole('button', { name: 'صوّر الأصناف الناقصة.' }).click()
 await shot('return')
 await page.getByRole('button', { name: 'إرجاع إلى المندوب' }).click()
-await page.getByText('أُرجع التقرير إلى مندوب تجريبي').waitFor()
+await page.getByText('أُرجع التقرير إلى المندوب').waitFor()
 await page.getByText('بقي بانتظارك تقرير واحد').waitFor()
 await shot('returned')
 const back = await rep('GET', `/api/visits/${first}`)

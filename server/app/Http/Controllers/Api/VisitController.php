@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\Role;
 use App\Enums\VisitStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
@@ -11,7 +12,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class VisitController extends Controller
@@ -25,6 +25,7 @@ class VisitController extends Controller
             'status' => ['string', 'max:100'],
             'store_id' => ['integer'],
             'rep_id' => ['integer'],
+            'supervisor_id' => ['integer'],
             'company_id' => ['integer'],
             'from' => ['date_format:Y-m-d'],
             'to' => ['date_format:Y-m-d'],
@@ -34,7 +35,7 @@ class VisitController extends Controller
             ->withCount(['items', 'photos', 'items as missing_count' => fn ($q) => $q->where('is_available', false)])
             ->when($filters['status'] ?? null, fn ($q, $value) => $q->whereIn('status', explode(',', $value)));
 
-        foreach (['store_id', 'rep_id', 'company_id'] as $column) {
+        foreach (['store_id', 'rep_id', 'supervisor_id', 'company_id'] as $column) {
             $query->when($filters[$column] ?? null, fn ($q, $value) => $q->where($column, $value));
         }
 
@@ -179,7 +180,16 @@ class VisitController extends Controller
 
     private function full(Visit $visit): Visit
     {
-        return $visit->load('store', 'company:id,code,name', 'rep:id,name,phone', 'supervisor:id,name,phone',
+        $visit->load('store', 'company:id,code,name', 'rep:id,name,phone', 'supervisor:id,name,phone',
             'items.product:id,code,name,packing,image_path', 'photos', 'statusChanges.user:id,name');
+        // A comment written for the next level up is not shown to the levels below its author.
+        $hidden = match (request()->user()->role) {
+            Role::Rep => ['approved', 'raised'],
+            Role::Supervisor => ['raised'],
+            default => [],
+        };
+        $visit->statusChanges->whereIn('to_status', $hidden)->each(fn ($change) => $change->note = null);
+
+        return $visit;
     }
 }

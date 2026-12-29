@@ -75,4 +75,12 @@ class Visit extends Model
             Role::Rep => $query->where('rep_id', $viewer->id),
         };
     }
+
+    /** @param array{supervisor_id?: ?int, rep_id?: ?int, company_id?: ?int} $filters */
+    public function scopeTeam(Builder $query, array $filters): void
+    {
+        foreach (['supervisor_id', 'rep_id', 'company_id'] as $column) {
+            $query->when($filters[$column] ?? null, fn ($q, $value) => $q->where($column, $value));
+        }
+    }
 }

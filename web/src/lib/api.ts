@@ -20,7 +20,7 @@ let transport: Transport = async (method, path, body) => {
 }
 export const setTransport = (t: Transport) => { transport = t }
 
-export async function api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
+async function request(method: string, path: string, body?: unknown): Promise<Response> {
   const send = async (m: string, p: string, b?: unknown) => {
     try { return await transport(m, p, b) } catch { throw new OfflineError('لا يوجد اتصال بالإنترنت.') }
   }
@@ -29,12 +29,24 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
     await send('GET', '/sanctum/csrf-cookie')
     res = await send(method, '/api/' + path, body)
   }
-  if (res.status === 204) return undefined as T
+  if (res.ok) return res
   const data = await res.json().catch(() => null)
-  if (!res.ok) {
-    const first = data?.errors && (Object.values(data.errors)[0] as string[])[0]
-    const known: Record<number, string> = { 401: 'انتهت الجلسة. سجّل الدخول من جديد.', 413: 'الصورة أكبر من المسموح.', 429: 'محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.' }
-    throw new ApiError(res.status, known[res.status] ?? first ?? ((res.status < 500 && data?.message) || 'حدث خطأ في الخادم. أعد المحاولة بعد قليل.'))
-  }
-  return data as T
+  const first = data?.errors && (Object.values(data.errors)[0] as string[])[0]
+  const known: Record<number, string> = { 401: 'انتهت الجلسة. سجّل الدخول من جديد.', 413: 'الصورة أكبر من المسموح.', 429: 'محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.' }
+  throw new ApiError(res.status, known[res.status] ?? first ?? ((res.status < 500 && data?.message) || 'حدث خطأ في الخادم. أعد المحاولة بعد قليل.'))
+}
+
+export async function api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await request(method, path, body)
+  return (res.status === 204 ? undefined : await res.json().catch(() => null)) as T
+}
+
+/** Saves a file made by the server. Fetched first, so a failure is shown on the page instead of opening an error page. */
+export async function download(path: string, name: string) {
+  const url = URL.createObjectURL(await (await request('GET', path)).blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }

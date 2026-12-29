@@ -1,7 +1,7 @@
-import { Bell, CalendarCheck, CalendarClock, CalendarDays, ClipboardCheck, House, Map as MapIcon, Package, Store, UserRound } from 'lucide-react'
+import { Bell, CalendarCheck, CalendarClock, CalendarDays, ClipboardCheck, House, Map as MapIcon, Package, Store, UserRound, Users as UsersIcon } from 'lucide-react'
 import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
-import { ConnectionBar, Empty, Loading } from './components/ui'
+import { ConnectionBar, Loading, RoleContext } from './components/ui'
 import { useMe } from './lib/data'
 import { useSyncState } from './lib/sync'
 import type { Me, Role } from './lib/types'
@@ -14,6 +14,8 @@ import Report from './screens/Report'
 import Review from './screens/Review'
 import StorePage from './screens/StorePage'
 import Week from './screens/Week'
+import Dashboard from './screens/management/Dashboard'
+import Users from './screens/management/Users'
 import Expiry from './screens/supervisor/Expiry'
 import Items from './screens/supervisor/Items'
 import Overview from './screens/supervisor/Overview'
@@ -34,25 +36,27 @@ export default function App({ demo }: { demo?: string }) {
   if (!me || session === 'auth') return <Login demo={demo} />
   const rep = me.role === 'rep'
   const supervisor = me.role === 'supervisor'
+  const top = me.role === 'general_manager'
   return (
-    <>
+    <RoleContext value={me.role}>
     <ConnectionBar />
     <Routes>
       <Route element={<Tabs me={me} />}>
-        <Route path="/" element={rep ? <Home me={me} /> : supervisor ? <Overview me={me} /> : <main className="mx-auto max-w-md p-4 pt-20"><Empty>واجهة {me.role_label} تأتي في مرحلة لاحقة.</Empty></main>} />
+        <Route path="/" element={rep ? <Home me={me} /> : supervisor ? <Overview me={me} /> : <Dashboard me={me} />} />
         {rep && <Route path="/store/:id" element={<StorePage me={me} />} />}
         {rep && <Route path="/week" element={<Week />} />}
         {rep && <Route path="/map" element={<Suspense fallback={<Loading />}><MapPage /></Suspense>} />}
+        {me.role !== 'rep' && <Route path="/reports" element={<Reports key={me.role} role={me.role} />} />}
+        {!rep && <Route path="/expiry" element={<Expiry />} />}
+        {(supervisor || top) && <Route path="/items" element={<Items />} />}
+        {top && <Route path="/users" element={<Users me={me} />} />}
         {supervisor && <>
-          <Route path="/reports" element={<Reports />} />
           <Route path="/stores" element={<Stores />} />
           <Route path="/stores/new" element={<NewStore />} />
           <Route path="/stores/list" element={<StoreList />} />
           <Route path="/stores/:id" element={<StoreDetails note={(state as { note?: string } | null)?.note} />} />
-          <Route path="/expiry" element={<Expiry />} />
-          <Route path="/items" element={<Items />} />
         </>}
-        {(rep || supervisor) && <Route path="/notices" element={<Notices me={me} />} />}
+        <Route path="/notices" element={<Notices me={me} />} />
         <Route path="/visit/:id" element={<Report key={pathname} me={me} />} />
         <Route path="/account" element={<Account me={me} />} />
       </Route>
@@ -60,22 +64,28 @@ export default function App({ demo }: { demo?: string }) {
       {rep && <Route path="/review/:id" element={<Review me={me} />} />}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
-    </>
+    </RoleContext>
   )
 }
 
 type Tab = { to: string; text: string; icon: typeof Bell; wideOnly?: boolean }
 const account: Tab = { to: '/account', text: 'حسابي', icon: UserRound }
 const notices: Tab = { to: '/notices', text: 'الإشعارات', icon: Bell }
-const tabsOf: Partial<Record<Role, Tab[]>> = {
+const home: Tab = { to: '/', text: 'الرئيسية', icon: House }
+const reports: Tab = { to: '/reports', text: 'التقارير', icon: ClipboardCheck }
+const expiry: Tab = { to: '/expiry', text: 'الصلاحية', icon: CalendarClock }
+const items: Tab = { to: '/items', text: 'الأصناف', icon: Package, wideOnly: true }
+const tabsOf: Record<Role, Tab[]> = {
   rep: [{ to: '/', text: 'زياراتي', icon: CalendarCheck }, { to: '/week', text: 'أسبوعي', icon: CalendarDays }, { to: '/map', text: 'الخريطة', icon: MapIcon }, notices, account],
-  // A phone has room for five. The other two are one tap away from the first screen.
-  supervisor: [{ to: '/', text: 'الرئيسية', icon: House }, { to: '/reports', text: 'التقارير', icon: ClipboardCheck }, { to: '/stores', text: 'المحلات', icon: Store }, { to: '/expiry', text: 'الصلاحية', icon: CalendarClock }, { to: '/items', text: 'الأصناف', icon: Package, wideOnly: true }, { ...notices, wideOnly: true }, account],
+  // A phone has room for five. The others are one tap away from the first screen.
+  supervisor: [home, reports, { to: '/stores', text: 'المحلات', icon: Store }, expiry, items, { ...notices, wideOnly: true }, account],
+  manager: [home, reports, expiry, notices, account],
+  general_manager: [home, reports, expiry, { to: '/users', text: 'الحسابات', icon: UsersIcon }, items, { ...notices, wideOnly: true }, account],
 }
 
 /** Along the bottom of a phone. Management also gets a side menu on a wide screen. */
 function Tabs({ me }: { me: Me }) {
-  const tabs = tabsOf[me.role] ?? [{ to: '/', text: 'الرئيسية', icon: House }, account]
+  const tabs = tabsOf[me.role]
   const side = me.role !== 'rep'
   return (
     <>

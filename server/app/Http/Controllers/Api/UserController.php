@@ -56,6 +56,10 @@ class UserController extends Controller
             $user->fill(Arr::except($data, 'role'))->save();
             $user->unsetRelation('roles');
             $user->syncRoles($data['role']);
+            // Whoever still uses the old password, or an account that was stopped, is signed out everywhere.
+            if (isset($data['password']) || ! $user->is_active) {
+                DB::table('sessions')->where('user_id', $user->id)->where('id', '!=', request()->hasSession() ? request()->session()->getId() : '')->delete();
+            }
 
             return $user;
         });

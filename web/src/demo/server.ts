@@ -1,9 +1,9 @@
 /** Stands in for the Laravel server in the demo page, with the same addresses and answers. */
 import images from 'virtual:demo-images'
 import catalog from '../../../server/database/data/catalog.json'
-import { expiryState, today } from '../lib/format'
+import { expiryState, today, waitsFor } from '../lib/format'
 import { located } from '../lib/geo'
-import type { Assignment, Company, Expiring, ManagedStore, Me, Notice, Overview, Product, Status, StoreAssignment, Visit, VisitRow, Week } from '../lib/types'
+import type { Assignment, Company, Expiring, ManagedStore, Me, Month, Notice, Overview, Product, Role, Status, StoreAssignment, User, Visit, VisitRow, Week } from '../lib/types'
 
 export const productImage = (path: string) => images[path.split('/').pop()!] ?? ''
 const photos = new Map<string, string>()
@@ -17,9 +17,13 @@ const companies: Company[] = catalog.map((c, i) => ({
 const products = new Map<number, Product>(companies.flatMap((c) => c.categories.flatMap((k) => k.products.map((p) => [p.id, p] as const))))
 const account = (id: number, name: string, username: string, role: Me['role'], role_label: string, manager: Me['manager']): Me => ({ id, name, username, phone: null, role, role_label, manager, unread_notifications: 0 })
 const supervisor = account(2, 'مشرف تجريبي', 'sup1', 'supervisor', 'مشرف', { id: 9, name: 'مدير تجريبي', phone: null })
+const manager = account(9, 'مدير تجريبي', 'mgr1', 'manager', 'مدير', { id: 10, name: 'مدير عام تجريبي', phone: null })
+const top = account(10, 'مدير عام تجريبي', 'gm1', 'general_manager', 'مدير عام', null)
 const boss = { id: supervisor.id, name: supervisor.name, phone: null }
 const reps = [account(1, 'مندوب تجريبي', 'rep1', 'rep', 'مندوب', boss), account(3, 'مندوب ثانٍ', 'rep2', 'rep', 'مندوب', boss), account(4, 'مندوب ثالث', 'rep3', 'rep', 'مندوب', boss)]
-const accounts = [supervisor, ...reps]
+const accounts = [supervisor, ...reps, manager, top]
+/** The same accounts as the general manager sees them. */
+const users: User[] = accounts.map((a) => ({ id: a.id, name: a.name, username: a.username, phone: a.phone, role: a.role, role_label: a.role_label, manager_id: a.manager?.id ?? null, manager: a.manager, is_active: true }))
 let me = reps[0]!
 let told: (username: string) => void = () => {}
 /** Lets the page around the app know who signed in. */
@@ -62,7 +66,8 @@ for (const [i, store, days] of [[1, 1, 6], [2, 2, 9], [3, 3, 1], [4, 4, 1], [5, 
   v.submitted_at = days ? `${v.visited_on}T11:00:00` : new Date(Date.now() - i * 9e5).toISOString()
   if (located(v.store)) Object.assign(v, { latitude: v.store.latitude + (i === 9 ? 0.012 : 0.0004), longitude: v.store.longitude })
   move(v, 'submitted', rep)
-  if (days) move(v, 'approved', supervisor)
+  if (days) move(v, 'approved', supervisor, i === 1 ? 'راجعت الكميات مع المندوب.' : null)
+  if (i <= 2) move(v, 'raised', manager, i === 1 ? 'النقص يتكرر في هذا المحل.' : null)
   visits.set(v.id, v)
 }
 
@@ -111,14 +116,52 @@ function overview(): Overview {
     }),
   }
 }
+/** The manager reads only what the supervisor has approved. */
+const readable = (v: Visit) => v.status !== 'draft' && (me.role !== 'manager' || ['approved', 'raised', 'seen'].includes(v.status))
 function expiring(): Expiring[] {
   const seen = new Set<string>()
-  return [...visits.values()].filter((v) => v.status !== 'draft').sort((a, b) => b.visited_on.localeCompare(a.visited_on) || (b.submitted_at ?? '').localeCompare(a.submitted_at ?? ''))
+  return [...visits.values()].filter(readable).sort((a, b) => b.visited_on.localeCompare(a.visited_on) || (b.submitted_at ?? '').localeCompare(a.submitted_at ?? ''))
     .flatMap((v) => v.items.map((i) => ({ v, i }))).filter(({ v, i }) => { const k = `${v.store_id}-${i.product_id}`; return !seen.has(k) && seen.add(k) })
     .flatMap(({ v, i }) => {
       const state = i.is_available && i.expires_on ? expiryState(i.expires_on.slice(0, 7)) : null
       return state ? [{ product: i.product, store: v.store, rep: v.rep, visit_id: v.id, visited_on: v.visited_on, box_qty: i.box_qty, carton_qty: i.carton_qty, expires_on: i.expires_on!, is_expired: state === 'expired', photo_ids: v.photos.filter((p) => p.product_id === i.product_id).map((p) => p.id) }] : []
     }).sort((a, b) => a.expires_on.localeCompare(b.expires_on))
+}
+function month(q: URLSearchParams): Month {
+  const ym = q.get('month') ?? today().slice(0, 7)
+  const [sup, repId, companyId] = ['supervisor_id', 'rep_id', 'company_id'].map((k) => Number(q.get(k)) || 0)
+  const team = reps.filter((r) => (!sup || sup === supervisor.id) && (!repId || r.id === repId))
+  const all = [...visits.values()].filter((v) => v.submitted_at && v.visited_on.startsWith(ym) && (!companyId || v.company_id === companyId) && team.some((r) => r.id === v.rep.id))
+  const targets = stores.filter((s) => s.is_active).flatMap((store) => store.assignments.filter((a) => team.some((r) => r.id === a.rep_id) && (!companyId || a.company_id === companyId)).map((a) => {
+    const own = all.filter((v) => v.store_id === store.id && v.company_id === a.company_id)
+    return { store, company: a.company, rep: a.rep, sent: own.length, required: a.monthly_target, last_visited_on: own.map((v) => v.visited_on).sort().at(-1) ?? null }
+  })).sort((x, y) => y.required - y.sent - (x.required - x.sent))
+  const sum = (rows: typeof targets) => ({ required: rows.reduce((t, r) => t + r.required, 0), done: rows.reduce((t, r) => t + Math.min(r.sent, r.required), 0) })
+  const seen = new Set<string>()
+  const shelf = all.filter((v) => readable(v) && v.status !== 'returned').sort((a, b) => b.visited_on.localeCompare(a.visited_on)).flatMap((v) => v.items.map((i) => ({ v, i }))).filter(({ v, i }) => { const k = `${v.store_id}-${i.product_id}`; return !seen.has(k) && seen.add(k) })
+  const missing = new Map<number, Month['missing'][number]>()
+  for (const { i } of shelf) { const m = missing.get(i.product_id) ?? { product: i.product, missing: 0, checked: 0 }; m.checked++; if (!i.is_available) m.missing++; missing.set(i.product_id, m) }
+  const near = expiring().filter((e) => team.some((r) => r.id === e.rep.id))
+  const day = overview().reps
+  const behind = targets.filter((t) => t.sent < t.required)
+  const last = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5)), 0).getDate()
+  return {
+    month: ym, visits: { ...sum(targets), sent: all.length }, waiting: [...visits.values()].filter((v) => v.status === waitsFor[me.role]).length,
+    shelf: { counted: shelf.length, missing: shelf.filter(({ i }) => !i.is_available).length, near: near.length },
+    days: Array.from({ length: last }, (_, i) => { const date = `${ym}-${String(i + 1).padStart(2, '0')}`; return { date, sent: all.filter((v) => v.visited_on === date).length } }),
+    teams: team.length ? [{ supervisor: boss, ...sum(targets), sent: all.length, reps: team.map((r) => ({ id: r.id, name: r.name, phone: r.phone, ...sum(targets.filter((t) => t.rep.id === r.id)), sent: all.filter((v) => v.rep.id === r.id).length, today: day.find((d) => d.id === r.id)! })) }] : [],
+    missing: [...missing.values()].filter((m) => m.missing).sort((a, b) => b.missing - a.missing).slice(0, 10),
+    behind: behind.slice(0, 10), behind_count: behind.length, expiring: near.length, expired: near.filter((e) => e.is_expired).length,
+  }
+}
+const labels: Record<Role, string> = { rep: 'مندوب', supervisor: 'مشرف', manager: 'مدير', general_manager: 'مدير عام' }
+function saveUser(id: number, d: User): Response {
+  if (users.some((u) => u.username === d.username && u.id !== id)) return refuse('اسم المستخدم مستعمل من قبل.', 422)
+  if (users.some((u) => u.manager_id === id && u.is_active) && !d.is_active) return refuse('انقل فريق هذا الحساب إلى مسؤول آخر أولًا.', 422)
+  const u = users.find((x) => x.id === id) ?? ({ id: ++n } as User)
+  Object.assign(u, { name: d.name, username: d.username, phone: d.phone, role: d.role, role_label: labels[d.role], manager_id: d.manager_id, manager: users.find((x) => x.id === d.manager_id) ?? null, is_active: d.is_active })
+  if (!users.includes(u)) users.push(u)
+  return reply(u)
 }
 const row = (v: Visit): VisitRow => ({ ...v, items_count: v.items.length, photos_count: v.photos.length, missing_count: v.items.filter((i) => !i.is_available).length })
 const readFile = (f: Blob) => new Promise<string>((done) => { const r = new FileReader(); r.onload = () => done(String(r.result)); r.readAsDataURL(f) })
@@ -185,7 +228,10 @@ export async function handle(method: string, url: string, body?: unknown): Promi
     told(me.username)
   }
   if (a === 'login' || a === 'me') return reply(me)
-  if (me.role === 'supervisor') {
+  if (a === 'users') return method === 'GET' ? reply(users.filter((u) => me.role === 'general_manager' || (me.role === 'supervisor' ? u.manager_id === me.id : u.role === 'supervisor' || u.role === 'rep'))) : saveUser(Number(id), body as User)
+  if (a === 'month') return reply(month(searchParams))
+  if (a?.startsWith('month.')) return refuse('هذه نسخة تجربة لا تنزّل ملفات. نموذج الملفين مرفق في المحادثة.', 409)
+  if (me.role !== 'rep') {
     const done = await manage(method, a!, id, b, body)
     if (done) return done
   }
@@ -206,8 +252,9 @@ export async function handle(method: string, url: string, body?: unknown): Promi
     const store = searchParams.get('store_id')
     const status = searchParams.get('status')?.split(',')
     const rep = me.role === 'rep' ? me.id : Number(searchParams.get('rep_id'))
+    const sup = Number(searchParams.get('supervisor_id'))
     const [from, to] = [searchParams.get('from'), searchParams.get('to')]
-    const data = [...visits.values()].filter((v) => (me.role === 'rep' || v.status !== 'draft') && (!store || v.store_id === Number(store)) && (!status || status.includes(v.status)) && (!rep || v.rep.id === rep) && (!from || v.visited_on >= from) && (!to || v.visited_on <= to)).reverse().sort((x, y) => y.visited_on.localeCompare(x.visited_on)).map(row)
+    const data = [...visits.values()].filter((v) => (me.role === 'rep' || readable(v)) && (!store || v.store_id === Number(store)) && (!status || status.includes(v.status)) && (!rep || v.rep.id === rep) && (!sup || v.supervisor.id === sup) && (!from || v.visited_on >= from) && (!to || v.visited_on <= to)).reverse().sort((x, y) => y.visited_on.localeCompare(x.visited_on)).map(row)
     return reply({ data, current_page: 1, last_page: 1, total: data.length })
   }
   let v = visits.get(id)
@@ -243,5 +290,13 @@ export async function handle(method: string, url: string, body?: unknown): Promi
     move(v, b === 'approve' ? 'approved' : 'returned', supervisor, note)
     if (b === 'return') notify(v.rep.id, `أُرجع تقرير ${v.store.name}.`, note, v)
   }
-  return reply(v)
+  if (b === 'approve') notify(manager.id, `اعتمد ${supervisor.name} تقرير ${v.store.name}.`, (body as { note: string | null }).note, v)
+  if (b === 'raise' && v.status === 'approved') {
+    const note = (body as { note: string | null }).note
+    move(v, 'raised', manager, note)
+    notify(top.id, `رفع ${manager.name} تقرير ${v.store.name}.`, note, v)
+  }
+  if (b === 'seen' && v.status === 'raised') move(v, 'seen', top)
+  const hidden: Status[] = me.role === 'rep' ? ['approved', 'raised'] : me.role === 'supervisor' ? ['raised'] : []
+  return reply({ ...v, status_changes: v.status_changes.map((c) => (hidden.includes(c.to_status) ? { ...c, note: null } : c)) })
 }

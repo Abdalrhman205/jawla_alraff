@@ -38,6 +38,7 @@ export interface VisitRow extends VisitStub {
   store: { id: number; name: string; market: string | null }
   company: { id: number; name: string }
   rep?: { id: number; name: string }
+  supervisor?: { id: number; name: string }
   submitted_at?: string | null
   photos_count?: number
   missing_count?: number
@@ -87,6 +88,24 @@ export interface Week {
 }
 
 export interface Notice { id: string; data: { message: string; note: string | null; visit_id: string | null; status: Status | null }; read_at: string | null; created_at: string }
+
+/** An account as management sees it. */
+export interface User { id: number; name: string; username: string; phone: string | null; role: Role; role_label: string; manager_id: number | null; manager: { id: number; name: string } | null; is_active: boolean }
+
+/** One month of the teams a manager is responsible for. */
+export interface Month {
+  month: string
+  visits: { required: number; done: number; sent: number }
+  shelf: { counted: number; missing: number; near: number }
+  days: { date: string; sent: number }[]
+  waiting: number
+  teams: { supervisor: { id: number; name: string } | null; required: number; done: number; sent: number; reps: (Rep & { required: number; done: number; sent: number; today: { planned: number; done: number; sent: number; last_sent_at: string | null } })[] }[]
+  missing: { product: Product; missing: number; checked: number }[]
+  behind: { store: { id: number; name: string; market: string | null }; company: { id: number; name: string }; rep: { id: number; name: string }; sent: number; required: number; last_visited_on: string | null }[]
+  behind_count: number
+  expiring: number
+  expired: number
+}
 
 /** One counted item in a draft. `available: null` means photographed or noted but not marked yet. */
 export interface Count { available: boolean | null; box: string; carton: string; expires: string; note: string }

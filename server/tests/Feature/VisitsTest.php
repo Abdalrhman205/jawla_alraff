@@ -11,6 +11,7 @@ use App\Models\Visit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class VisitsTest extends TestCase
@@ -284,5 +285,51 @@ class VisitsTest extends TestCase
         $assign([0, 2]);
         $this->assertSame(1, $this->store->assignments()->count());
         $this->as($this->rep)->getJson('/api/schedule')->assertJsonPath('0.weekdays', [0, 2])->assertJsonPath('0.monthly_target', 6);
+    }
+
+    public function test_the_month_compares_visits_with_the_target_and_each_role_sees_its_own_teams(): void
+    {
+        $extra = $this->storeFor($this->supervisor, $this->rep, 'مماش');
+        $missing = ['product_id' => $this->p2, 'is_available' => false, 'note' => '=1+1'];
+        // Five visits to a store that needs four count as four, and leave the other store unvisited.
+        foreach (range(1, 5) as $i) {
+            $this->travel(1)->minutes();
+            $id = $this->draft([$this->available($this->p1, today()->format('Y-m')), $missing]);
+            $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk();
+        }
+        $month = $this->as($this->manager)->getJson('/api/month')->assertOk()
+            ->assertJsonPath('visits', ['required' => 8, 'done' => 4, 'sent' => 5])->assertJsonPath('waiting', 0)
+            ->assertJsonPath('teams.0.reps.0.sent', 5)->assertJsonPath('behind.0.store.id', $extra->id)->assertJsonPath('behind_count', 1);
+        // Not approved yet, so the manager sees the number of visits but not what is in them.
+        $month->assertJsonPath('shelf.counted', 0)->assertJsonCount(0, 'missing')->assertJsonPath('expiring', 0);
+        $this->as($this->gm)->getJson('/api/month')->assertJsonPath('shelf', ['counted' => 2, 'missing' => 1, 'near' => 1])
+            ->assertJsonPath('missing.0.product.id', $this->p2)->assertJsonPath('missing.0.missing', 1);
+
+        $this->as($this->supervisor)->postJson("/api/visits/$id/approve")->assertOk();
+        $this->as($this->manager)->getJson('/api/month')->assertJsonPath('waiting', 1)->assertJsonPath('shelf.counted', 2)->assertJsonPath('expiring', 1)->assertJsonPath('expired', 0);
+        $this->as($this->manager)->getJson('/api/month?month='.today()->subMonthNoOverflow()->format('Y-m'))->assertJsonPath('visits.sent', 0);
+
+        $this->as($this->manager)->postJson("/api/visits/$id/raise", ['note' => 'للمدير العام'])->assertOk()->assertJsonPath('status_changes.2.note', 'للمدير العام');
+        $this->as($this->gm)->getJson("/api/visits/$id")->assertJsonPath('status_changes.2.note', 'للمدير العام');
+        foreach ([$this->rep, $this->supervisor] as $user) {
+            $this->as($user)->getJson("/api/visits/$id")->assertJsonPath('status_changes.2.note', null);
+        }
+
+        $other = User::factory()->role(Role::Manager)->create(['manager_id' => $this->gm->id]);
+        $this->as($other)->getJson('/api/month')->assertJsonCount(0, 'teams')->assertJsonPath('visits.required', 0);
+        $this->as($other)->getJson("/api/month?rep_id={$this->rep->id}")->assertJsonPath('visits.sent', 0)->assertJsonPath('shelf.counted', 0);
+        foreach ([$this->rep, $this->supervisor] as $user) {
+            $this->as($user)->getJson('/api/month')->assertForbidden();
+            $this->as($user)->getJson('/api/month.xlsx')->assertForbidden();
+        }
+
+        $pdf = $this->as($this->manager)->get('/api/month.pdf')->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+        $file = $this->as($this->manager)->get('/api/month.xlsx')->assertOk()->baseResponse->getFile()->getPathname();
+        $book = IOFactory::load($file);
+        $this->assertSame(['الملخص', 'المندوبون', 'المحلات', 'التقارير', 'الأصناف الناقصة', 'الصلاحية'], $book->getSheetNames());
+        $note = $book->getSheetByName('الأصناف الناقصة')->getCell('H2');
+        $this->assertSame(['=1+1', 's'], [$note->getValue(), $note->getDataType()], 'a note never becomes a formula');
+        $this->assertSame(2, $book->getSheetByName('التقارير')->getHighestRow(), 'only the approved report');
     }
 }

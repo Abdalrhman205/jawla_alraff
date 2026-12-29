@@ -19,6 +19,7 @@ php artisan serve
 ## النشر على الاستضافة
 
 - ابنِ الواجهة على جهازك أولًا (انظر `web/README.md`). تُكتب في `server/public/build` وتُرفع مع الخادم.
+- امتدادات PHP المطلوبة: `zip` و`gd` و`mbstring` (لملفات Excel وPDF). ملف شهر لفريق كبير يحتاج إلى نحو 256 ميغابايت من الذاكرة، والتطبيق يطلب رفع الحد بنفسه.
 - وجّه النطاق الفرعي إلى مجلد `server/public` فقط، لا إلى `server`.
 - في `.env`: ‏`APP_ENV=production` و`APP_DEBUG=false` و`SESSION_SECURE_COOKIE=true`، و`SANCTUM_STATEFUL_DOMAINS` باسم النطاق الفرعي.
 - `composer install --no-dev --optimize-autoloader` ثم `php artisan migrate --seed --force`.

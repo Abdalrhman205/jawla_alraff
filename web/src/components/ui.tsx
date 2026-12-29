@@ -1,8 +1,8 @@
 import { AlertTriangle, ArrowRight, Check, Hourglass, LoaderCircle, RotateCcw, WifiOff, X } from 'lucide-react'
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { sync, useSyncState } from '../lib/sync'
-import { statusFor, statusText } from '../lib/format'
+import { statusFor, waitsFor } from '../lib/format'
 import type { Role, Status } from '../lib/types'
 
 const styles = {
@@ -19,11 +19,21 @@ const tones = { ok: 'bg-ok-soft text-ok', no: 'bg-no-soft text-no', warn: 'bg-wa
 export function Chip({ tone, icon, children }: { tone: keyof typeof tones; icon: ReactNode; children: ReactNode }) {
   return <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap [&>svg]:size-3.5 ${tones[tone]}`}>{icon}{children}</span>
 }
-export const StatusChip = ({ status, role = 'rep' }: { status: Status; role?: Role }) =>
-  role === 'supervisor' && (status === 'submitted' || status === 'returned') ? <Chip tone="warn" icon={status === 'returned' ? <RotateCcw /> : <Hourglass />}>{statusFor(status, role)}</Chip>
-  : status === 'returned' ? <Chip tone="no" icon={<RotateCcw />}>{statusText.returned}</Chip>
-  : status === 'draft' ? <Chip tone="warn" icon={<LoaderCircle />}>{statusText.draft}</Chip>
-  : <Chip tone="ok" icon={<Check />}>{statusText[status]}</Chip>
+/** Whose eyes the page is written for. */
+export const RoleContext = createContext<Role>('rep')
+export function StatusChip({ status }: { status: Status }) {
+  const role = useContext(RoleContext)
+  const text = statusFor(status, role)
+  if (role !== 'rep') {
+    if (status === waitsFor[role]) return <Chip tone="warn" icon={<Hourglass />}>{text}</Chip>
+    if (status === 'returned') return <Chip tone="warn" icon={<RotateCcw />}>{text}</Chip>
+    // Not there yet, as the general manager sees everyone's reports.
+    if (role === 'general_manager' && status !== 'seen') return <Chip tone="brand" icon={<Hourglass />}>{text}</Chip>
+  }
+  return status === 'returned' ? <Chip tone="no" icon={<RotateCcw />}>{text}</Chip>
+    : status === 'draft' ? <Chip tone="warn" icon={<LoaderCircle />}>{text}</Chip>
+    : <Chip tone="ok" icon={<Check />}>{text}</Chip>
+}
 
 /** Appears only when the server cannot be reached. */
 export function ConnectionBar() {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Enums\VisitStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Visit;
+use App\Services\Expiring;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,7 @@ class WeekController extends Controller
     public function __invoke(Request $request)
     {
         $from = today()->startOfWeek(CarbonInterface::SATURDAY);
-        $limit = today()->addMonthsNoOverflow(3)->toDateString();
+        $limit = Expiring::limit();
         $near = fn ($item) => $item->is_available && $item->expires_on && $item->expires_on->toDateString() <= $limit;
 
         $visits = Visit::where('rep_id', $request->user()->id)->whereDate('visited_on', '>=', $from)

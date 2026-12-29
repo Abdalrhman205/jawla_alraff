@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwind(),
       demoImages,
-      demo && { name: 'demo-head', transformIndexHtml: (html: string) => html.replace(/<link rel="(apple-touch-icon|icon|manifest)"[^>]*>/g, '').replace('</title>', '</title><meta name="claude:search" content="نسخة تجربة من نظام جولة الرف: واجهة المندوب للحصر والإرسال، ولوحة المشرف للمراجعة والمحلات والصلاحية">') },
+      demo && { name: 'demo-head', transformIndexHtml: (html: string) => html.replace(/<link rel="(apple-touch-icon|icon|manifest)"[^>]*>/g, '').replace('</title>', '</title><meta name="claude:search" content="نسخة تجربة من نظام جولة الرف: واجهة المندوب للحصر والإرسال، ولوحة المشرف، ولوحتا المدير والمدير العام للمتابعة والاطلاع">') },
       demo && viteSingleFile(),
     ],
     build: { outDir: demo ? 'dist-demo' : '../server/public/build', emptyOutDir: true },

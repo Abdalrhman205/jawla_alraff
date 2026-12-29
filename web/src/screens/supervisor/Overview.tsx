@@ -25,20 +25,20 @@ export default function Overview({ me }: { me: Me }) {
         { label: 'محلات زيرت اليوم', value: `${done}/${planned}`, icon: <Footprints />, tone: 'text-ok' },
         { label: 'صلاحية قريبة', value: expiring?.length ?? '…', icon: <AlertTriangle />, tone: 'text-no' },
       ]} />
-      <main className="mx-auto grid max-w-5xl gap-6 p-4 pb-28 lg:grid-cols-2 lg:items-start">
+      <main className="mx-auto grid max-w-5xl grid-cols-1 gap-6 p-4 pb-28 lg:grid-cols-2 lg:items-start">
         {(error || data.unassigned_stores > 0) && <div className="grid gap-3 lg:col-span-2">
           {error && <Alert>{error}</Alert>}
           {data.unassigned_stores > 0 && <button type="button" onClick={() => nav('/stores?rep=none')} className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-warn/30 bg-warn-soft p-4 text-start font-bold text-warn"><StoreIcon className="shrink-0" /><span className="flex-1">بلا مندوب: {storeCount(data.unassigned_stores)}. عيّن مندوبًا ليظهر المحل في جدوله.</span><ChevronLeft /></button>}
         </div>}
         <section>
           <div className="mb-2 flex min-h-11 items-center justify-between"><h2 className="text-lg font-extrabold">بانتظار مراجعتك</h2><Link to="/reports" className="grid min-h-11 place-items-center px-2 font-bold text-link">كل التقارير</Link></div>
-          {!waiting ? <Loading /> : waiting.data.length ? <ul className="grid gap-2">{waiting.data.slice(0, 6).map((v) => <ReportRow key={v.id} v={v} />)}</ul> : <Empty>راجعت كل التقارير. يظهر الجديد هنا عند وصوله.</Empty>}
+          {!waiting ? <Loading /> : waiting.data.length ? <ul className="grid grid-cols-1 gap-2">{waiting.data.slice(0, 6).map((v) => <ReportRow key={v.id} v={v} />)}</ul> : <Empty>راجعت كل التقارير. يظهر الجديد هنا عند وصوله.</Empty>}
           {(waiting?.total ?? 0) > 6 && <Link to="/reports" className="mt-2 grid min-h-12 place-items-center rounded-xl border border-line bg-white font-bold text-link">عرض البقية ({waiting!.total - 6})</Link>}
         </section>
         <section>
           <h2 className="mb-2 flex min-h-11 items-center text-lg font-extrabold">المندوبون اليوم</h2>
           {!data.reps.length && <Empty>لا يوجد مندوبون في فريقك. المدير العام ينشئ حساباتهم.</Empty>}
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-1 gap-2">
             {data.reps.map((r) => (
               <li key={r.id} className="flex items-center gap-2 rounded-2xl border border-line bg-white p-2 ps-4">
                 <button type="button" onClick={() => nav(`/reports?status=all&rep=${r.id}`)} className="min-w-0 flex-1 py-2 text-start">

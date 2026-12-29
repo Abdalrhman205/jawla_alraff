@@ -48,9 +48,21 @@ export const storeCount = (n: number) => (n === 1 ? 'محل واحد' : n === 2 
 export const reportCount = (n: number) => (n === 1 ? 'تقرير واحد' : n === 2 ? 'تقريران' : n % 100 >= 3 && n % 100 <= 10 ? `${n} تقارير` : `${n} تقريرًا`)
 export const clock = (iso: string) => new Date(iso).toLocaleTimeString('ar-LY-u-nu-latn', { hour: 'numeric', minute: '2-digit' })
 
+export const visitCount = (n: number) => (n === 1 ? 'زيارة واحدة' : n === 2 ? 'زيارتان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} زيارات` : `${n} زيارة`)
+export const percent = (part: number, all: number) => (all ? `${Math.round((part / all) * 100)}%` : '–')
+/** "2026-12" as "ديسمبر 2026", and the month before or after it. */
+export const monthName = (ym: string) => parse(ym).toLocaleDateString('ar-LY-u-nu-latn', { month: 'long', year: 'numeric' })
+export const addMonths = (ym: string, n: number) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y!, m! - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
+
+/** The step at which a report waits for this person. */
+export const waitsFor: Partial<Record<Role, Status>> = { supervisor: 'submitted', manager: 'approved', general_manager: 'raised' }
 /** The same step reads differently for the person who has to act on it. */
-export const statusFor = (status: Status, role: Role): string =>
-  role === 'supervisor' ? ({ submitted: 'بانتظار مراجعتك', returned: 'أُرجع للمندوب' } as Partial<Record<Status, string>>)[status] ?? statusText[status] : statusText[status]
+export const statusFor = (status: Status, role: Role): string => ({
+  rep: {},
+  supervisor: { submitted: 'بانتظار مراجعتك', returned: 'أُرجع للمندوب' },
+  manager: { submitted: 'أُرسل إلى المشرف', returned: 'أُرجع للمندوب', approved: 'بانتظارك' },
+  general_manager: { submitted: 'عند المشرف', returned: 'أُرجع للمندوب', raised: 'بانتظار اطلاعك', seen: 'تم الاطلاع عليه' },
+} as Record<Role, Partial<Record<Status, string>>>)[role][status] ?? statusText[status]
 
 /** One store per line: name, market, phone, split by | or by the tab that Excel puts between columns. */
 export const parseStores = (text: string) => text.split('\n').map((l) => l.split(/[|\t]/).map((x) => x.trim())).filter((c) => c[0]).map(([name, market, phone]) => ({ name: name!, market: market || null, phone: phone || null }))

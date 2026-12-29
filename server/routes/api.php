@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ExpiryController;
+use App\Http\Controllers\Api\MonthController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OverviewController;
 use App\Http\Controllers\Api\ProductController;
@@ -57,6 +58,11 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('users', [UserController::class, 'index']);
         Route::get('stores', [StoreController::class, 'index']);
         Route::get('expiring', ExpiryController::class);
+    });
+
+    Route::middleware('role:manager|general_manager')->group(function () {
+        Route::get('month', [MonthController::class, 'show']);
+        Route::get('month.{format}', [MonthController::class, 'export'])->whereIn('format', ['xlsx', 'pdf']);
     });
 
     Route::middleware('role:supervisor|general_manager')->group(function () {

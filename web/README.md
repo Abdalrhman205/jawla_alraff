@@ -10,7 +10,7 @@ npm test             # الحساب والمزامنة
 npm run build:demo   # صفحة تجربة واحدة بلا خادم في dist-demo/index.html
 ```
 
-`e2e/rep.mjs` يجرّب يوم المندوب كاملًا في المتصفح على خادم محلي بحسابات `DemoSeeder` وقاعدة جديدة. يحتاج Playwright.
+`e2e/management.mjs` يجرّب عمل المدير والمدير العام، و`e2e/supervisor.mjs` عمل المشرف. `e2e/rep.mjs` يجرّب يوم المندوب كاملًا في المتصفح على خادم محلي بحسابات `DemoSeeder` وقاعدة جديدة. يحتاج Playwright.
 
 ## الحفظ والإرسال
 

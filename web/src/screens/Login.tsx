@@ -43,7 +43,7 @@ export default function Login({ demo }: { demo?: string }) {
         <form key={failures} onSubmit={submit} className={`grid w-full max-w-md gap-4 rounded-3xl bg-white p-6 shadow-lg shadow-brand/15 ${failures ? 'animate-shake' : ''}`}>
           <h2 className="text-2xl font-extrabold">تسجيل الدخول</h2>
           {error && <Alert>{error}</Alert>}
-          {demo && <div role="group" aria-label="ادخل بدور" className="grid grid-cols-2 gap-2">{[['rep1', 'مندوب'], ['sup1', 'مشرف']].map(([name, text]) => <button key={name} type="button" aria-pressed={username === name} onClick={() => setUsername(name!)} className={`min-h-12 rounded-xl border-2 font-bold ${username === name ? 'border-brand bg-brand/8 text-brand-deep' : 'border-line'}`}>{text}</button>)}</div>}
+          {demo && <div role="group" aria-label="ادخل بدور" className="grid grid-cols-2 gap-2">{[['rep1', 'مندوب'], ['sup1', 'مشرف'], ['mgr1', 'مدير'], ['gm1', 'مدير عام']].map(([name, text]) => <button key={name} type="button" aria-pressed={username === name} onClick={() => setUsername(name!)} className={`min-h-12 rounded-xl border-2 font-bold ${username === name ? 'border-brand bg-brand/8 text-brand-deep' : 'border-line'}`}>{text}</button>)}</div>}
           <label className="grid gap-1.5 text-sm font-bold">اسم المستخدم
             <span className="relative">
               <UserRound className="pointer-events-none absolute inset-y-0 right-4 my-auto size-5 text-brand" />

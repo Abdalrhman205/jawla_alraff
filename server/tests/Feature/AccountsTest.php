@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AccountsTest extends TestCase
@@ -72,6 +73,16 @@ class AccountsTest extends TestCase
         $this->as($this->gm)->postJson('/api/users', ['manager_id' => $this->manager->id] + $new)->assertJsonValidationErrors('manager_id');
         $this->as($this->gm)->postJson('/api/users', $new)->assertCreated();
         $this->assertNotSame('long-enough', User::firstWhere('username', 'rep_new')->password);
+    }
+
+    public function test_a_new_password_from_the_general_manager_ends_the_old_sessions(): void
+    {
+        DB::table('sessions')->insert(['id' => 'old', 'user_id' => $this->rep->id, 'payload' => '', 'last_activity' => time()]);
+        $body = $this->rep->only('name', 'username', 'role', 'manager_id');
+        $this->as($this->gm)->putJson("/api/users/{$this->rep->id}", $body)->assertOk();
+        $this->assertDatabaseHas('sessions', ['id' => 'old']);
+        $this->as($this->gm)->putJson("/api/users/{$this->rep->id}", $body + ['password' => 'another-one'])->assertOk()->assertJsonMissingPath('password');
+        $this->assertDatabaseMissing('sessions', ['id' => 'old']);
     }
 
     public function test_a_rep_with_stores_or_a_supervisor_with_a_team_cannot_be_moved_away(): void
