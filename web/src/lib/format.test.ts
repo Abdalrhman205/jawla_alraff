@@ -1,0 +1,28 @@
+import { expect, test } from 'vitest'
+import { digits, expiryState, itemCount, matches, quantity } from './format'
+
+test('expiry uses the last day of the month and a three month window', () => {
+  const now = new Date(2026, 6, 28)
+  expect(expiryState('2026-06', now)).toBe('expired')
+  expect(expiryState('2026-07', now)).toBe('near')
+  expect(expiryState('2026-09', now)).toBe('near')
+  expect(expiryState('2026-10', now)).toBeNull()
+  expect(expiryState('2026-10', new Date(2026, 6, 31))).toBe('near')
+  expect(expiryState('2026-', now)).toBeNull()
+  // 30 November plus three months is 28 February, not 2 March.
+  expect(expiryState('2027-02', new Date(2026, 10, 30))).toBe('near')
+  expect(expiryState('2027-03', new Date(2026, 10, 30))).toBeNull()
+})
+test('search ignores Arabic spelling variants and digit shapes', () => {
+  expect(matches('شوكولاتة أصابع 50 جرام', 'شوكولاته اصابع ٥٠')).toBe(true)
+  expect(matches('بسكويت روكي', 'روكي جبنة')).toBe(false)
+  expect(digits('١٢a3')).toBe('123')
+})
+test('item count text', () => {
+  expect([1, 2, 3, 10, 11, 64, 100].map(itemCount)).toEqual(['صنف واحد', 'صنفان', '3 أصناف', '10 أصناف', '11 صنفًا', '64 صنفًا', '100 صنف'])
+})
+test('quantity text', () => {
+  expect(quantity(12, null)).toBe('12 علبة')
+  expect(quantity('3', '2')).toBe('3 علبة و2 كرتون')
+  expect(quantity(null, null)).toBe('')
+})

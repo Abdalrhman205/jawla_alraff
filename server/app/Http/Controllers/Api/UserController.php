@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -52,7 +53,8 @@ class UserController extends Controller
     private function persist(User $user, array $data): User
     {
         return DB::transaction(function () use ($user, $data) {
-            $user->fill($data)->save();
+            $user->fill(Arr::except($data, 'role'))->save();
+            $user->unsetRelation('roles');
             $user->syncRoles($data['role']);
 
             return $user;

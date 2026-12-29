@@ -154,6 +154,19 @@ class VisitsTest extends TestCase
         $this->as($this->rep)->deleteJson("/api/photos/{$photo['id']}")->assertConflict();
     }
 
+    public function test_only_an_unsent_draft_can_be_deleted(): void
+    {
+        $id = $this->draft([$this->available($this->p1)]);
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk();
+        $this->as($this->rep)->deleteJson("/api/visits/$id")->assertConflict();
+        $draft = $this->draft([$this->available($this->p1)]);
+        $this->as(User::factory()->create(['manager_id' => $this->supervisor->id]))->deleteJson("/api/visits/$draft")->assertNoContent();
+        $this->assertNotNull(Visit::find($draft));
+        $this->as($this->rep)->deleteJson("/api/visits/$draft")->assertNoContent();
+        $this->as($this->rep)->deleteJson("/api/visits/$draft")->assertNoContent();
+        $this->assertNull(Visit::find($draft));
+    }
+
     public function test_near_expiry_list_is_sorted_and_uses_the_latest_count(): void
     {
         $month = fn (int $n) => today()->startOfMonth()->addMonths($n)->format('Y-m');

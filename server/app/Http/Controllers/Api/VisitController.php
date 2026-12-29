@@ -10,6 +10,7 @@ use App\Services\VisitWorkflow;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -94,6 +95,25 @@ class VisitController extends Controller
         });
 
         return $this->full($visit);
+    }
+
+    /** Only a draft that was never sent can be deleted. Repeating the request is harmless. */
+    public function destroy(Request $request, string $id)
+    {
+        $paths = DB::transaction(function () use ($request, $id) {
+            $visit = Visit::where('rep_id', $request->user()->id)->lockForUpdate()->find($id);
+            if (! $visit) {
+                return [];
+            }
+            abort_unless($visit->status === VisitStatus::Draft, 409, 'لا يمكن حذف تقرير أُرسل من قبل.');
+            $paths = $visit->photos()->pluck('path')->all();
+            $visit->delete();
+
+            return $paths;
+        });
+        Storage::disk('local')->delete($paths);
+
+        return response()->noContent();
     }
 
     public function submit(Request $request, string $visit)

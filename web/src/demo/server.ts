@@ -1,0 +1,119 @@
+/** Stands in for the Laravel server in the demo page, with the same addresses and answers. */
+import images from 'virtual:demo-images'
+import catalog from '../../../server/database/data/catalog.json'
+import { today } from '../lib/format'
+import type { Assignment, Company, Me, Notice, Product, Status, Visit } from '../lib/types'
+
+let offline = false
+export const setOffline = (v: boolean) => { offline = v }
+export const productImage = (path: string) => images[path.split('/').pop()!] ?? ''
+const photos = new Map<string, string>()
+export const photo = (id: string) => photos.get(id) ?? ''
+
+let n = 0
+const companies: Company[] = catalog.map((c, i) => ({
+  id: i + 1, code: c.code, name: c.name,
+  categories: c.categories.map((k) => ({ id: ++n, name: k.name, products: k.products.map((p) => ({ id: ++n, code: p.code, name: p.name, packing: p.packing, image_path: p.image })) })),
+}))
+const products = new Map<number, Product>(companies.flatMap((c) => c.categories.flatMap((k) => k.products.map((p) => [p.id, p] as const))))
+const me: Me = { id: 1, name: 'مندوب تجريبي', username: 'rep1', phone: null, role: 'rep', role_label: 'مندوب', manager: { id: 2, name: 'مشرف تجريبي', phone: null }, unread_notifications: 0 }
+const supervisor = me.manager!
+const stores = ['جهاد مول', 'مماش', 'مول طرابلس', 'سوق الكريمية', 'سوق الشاطئ', 'قرجي', 'سوق النخيل'].map((name, i) => ({ id: i + 1, name, market: 'طرابلس', contact_name: null, phone: null }))
+const visits = new Map<string, Visit>()
+const notices: Notice[] = []
+
+const ago = (days: number) => { const d = new Date(); d.setDate(d.getDate() - days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+const monthEnd = (ym: string) => { const [y, m] = ym.split('-').map(Number); return `${ym}-${new Date(y!, m!, 0).getDate()}` }
+
+function move(v: Visit, to: Status, user: { id: number; name: string }, note: string | null = null) {
+  v.status_changes.push({ id: ++n, from_status: v.status, to_status: to, note, user: { id: user.id, name: user.name }, created_at: new Date().toISOString() })
+  v.status = to
+}
+function blank(id: string, storeId: number, companyId: number): Visit {
+  const c = companies.find((x) => x.id === companyId)!
+  return { id, store_id: storeId, company_id: companyId, visited_on: today(), phone: null, status: 'draft', submitted_at: null, store: stores.find((s) => s.id === storeId)!, company: { id: c.id, code: c.code, name: c.name }, rep: { id: me.id, name: me.name }, supervisor, items: [], photos: [], status_changes: [] }
+}
+
+// One earlier visit to the first two stores, so "last visit" and the history have something to show.
+for (const [i, days] of [[1, 6], [2, 9]] as const) {
+  const v = blank(`00000000-0000-4000-8000-00000000000${i}`, i, 1)
+  v.visited_on = ago(days)
+  v.items = companies[0]!.categories.flatMap((c) => c.products).map((p, k) => ({ product_id: p.id, product: p, is_available: k % 5 !== i, box_qty: k % 5 !== i ? 4 + ((k * 7) % 20) : null, carton_qty: null, expires_on: null, note: null }))
+  move(v, 'submitted', me)
+  move(v, 'approved', supervisor)
+  visits.set(v.id, v)
+}
+
+/** Lets one person see what happens when the supervisor sends a report back. */
+export function supervisorReturns(): string {
+  const v = [...visits.values()].findLast((x) => x.status === 'submitted')
+  if (!v) return 'أرسل تقريرًا أولًا، ثم اضغط هذا الزر لترى كيف يعود إليك مع السبب.'
+  const note = 'صوّر الأصناف الناقصة وتأكد من الكميات.'
+  move(v, 'returned', supervisor, note)
+  notices.unshift({ id: String(++n), data: { message: `أُرجع إليك تقرير ${v.store.name}`, note, visit_id: v.id, status: 'returned' }, read_at: null, created_at: new Date().toISOString() })
+  me.unread_notifications++
+  return `عاد تقرير ${v.store.name}. ستجده في أول «زياراتي اليوم».`
+}
+
+function schedule(): Assignment[] {
+  const month = today().slice(0, 7)
+  return stores.map((store) => {
+    const own = [...visits.values()].filter((v) => v.store_id === store.id)
+    const sent = own.filter((v) => !['draft', 'returned'].includes(v.status)).sort((a, b) => b.visited_on.localeCompare(a.visited_on))
+    const last = sent[0]
+    return {
+      assignment_id: store.id, store, company: { id: 1, code: companies[0]!.code, name: companies[0]!.name }, weekdays: [6, 0, 1, 2, 3, 4], due_today: true, monthly_target: 4,
+      sent_this_month: sent.filter((v) => v.visited_on.startsWith(month)).length,
+      last_visit: last ? { id: last.id, visited_on: last.visited_on, items: last.items } : null,
+      today: own.filter((v) => v.visited_on === today()).map(({ id, visited_on, status }) => ({ id, visited_on, status })),
+    }
+  })
+}
+
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+const refuse = (message: string, status: number) => reply({ message }, status)
+
+export async function handle(method: string, url: string, body?: unknown): Promise<Response> {
+  await new Promise((r) => setTimeout(r, 250))
+  if (offline) throw new TypeError('offline')
+  const { pathname, searchParams } = new URL(url, 'http://demo')
+  const [, , a, id, b] = pathname.split('/')
+  if (a === 'login' || a === 'me') return reply(me)
+  if (a === 'schedule') return reply(schedule())
+  if (a === 'products') return reply(companies)
+  if (a === 'notifications') {
+    if (method === 'POST') { me.unread_notifications = 0; notices.forEach((x) => { x.read_at ??= new Date().toISOString() }) }
+    return reply(notices)
+  }
+  if (a === 'photos') { visits.forEach((v) => { v.photos = v.photos.filter((p) => p.id !== id) }); return new Response(null, { status: 204 }) }
+  if (a !== 'visits') return new Response(null, { status: 204 })
+  if (!id) {
+    const store = searchParams.get('store_id')
+    const status = searchParams.get('status')
+    const data = [...visits.values()].filter((v) => (!store || v.store_id === Number(store)) && (!status || v.status === status)).reverse().sort((x, y) => y.visited_on.localeCompare(x.visited_on)).map((v) => ({ ...v, items_count: v.items.length }))
+    return reply({ data })
+  }
+  let v = visits.get(id)
+  if (method === 'PUT') {
+    const d = body as { store_id: number; company_id: number; visited_on: string; phone: string | null; items: { product_id: number; is_available: boolean; box_qty: number | null; carton_qty: number | null; expires: string | null; note: string | null }[] }
+    v ??= blank(id, d.store_id, d.company_id)
+    if (v.status !== 'draft' && v.status !== 'returned') return refuse('أُرسل هذا التقرير ولا يمكن تعديله.', 409)
+    v.visited_on = d.visited_on
+    v.phone = d.phone
+    v.items = d.items.map(({ expires, ...i }) => ({ ...i, expires_on: expires && monthEnd(expires), product: products.get(i.product_id)! }))
+    visits.set(id, v)
+  } else if (method === 'DELETE') {
+    visits.delete(id)
+    return new Response(null, { status: 204 })
+  }
+  if (!v) return refuse('غير موجود.', 404)
+  if (b === 'photos') {
+    const form = body as FormData
+    const pid = String(form.get('id'))
+    const src = await new Promise<string>((done) => { const r = new FileReader(); r.onload = () => done(String(r.result)); r.readAsDataURL(form.get('photo') as Blob) })
+    photos.set(pid, src)
+    v.photos.push({ id: pid, product_id: Number(form.get('product_id')) })
+  }
+  if (b === 'submit' && v.status !== 'submitted') move(v, 'submitted', me)
+  return reply(v)
+}

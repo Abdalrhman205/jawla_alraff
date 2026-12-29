@@ -1,0 +1,40 @@
+import type { Count, Status } from './types'
+
+/** Local calendar date as YYYY-MM-DD. */
+export const today = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+const parse = (ymd: string) => { const [y, m, d] = ymd.slice(0, 10).split('-').map(Number); return new Date(y!, m! - 1, d ?? 1) }
+export const longDate = (ymd: string) => parse(ymd).toLocaleDateString('ar-LY-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' })
+export const shortDate = (ymd: string) => parse(ymd).toLocaleDateString('ar-LY-u-nu-latn', { day: 'numeric', month: 'long' })
+export const dateTime = (iso: string) => new Date(iso).toLocaleString('ar-LY-u-nu-latn', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })
+
+/** Expiry is a month (YYYY-MM) and means its last day. */
+export function expiryState(month: string, now = new Date()): 'expired' | 'near' | null {
+  if (!/^\d{4}-\d{2}$/.test(month)) return null
+  const [y, m] = month.split('-').map(Number)
+  const end = new Date(y!, m!, 0)
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  if (end < day) return 'expired'
+  const lastOfTarget = new Date(day.getFullYear(), day.getMonth() + 4, 0).getDate()
+  const limit = new Date(day.getFullYear(), day.getMonth() + 3, Math.min(day.getDate(), lastOfTarget))
+  return end <= limit ? 'near' : null
+}
+
+const strip = (s: string) =>
+  s.toLowerCase().replace(/[\u064b-\u065f\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+/** Every typed word must appear, whatever its spelling of hamza, ta marbuta or digits. */
+export const matches = (text: string, query: string) => { const t = strip(text); return strip(query).split(/\s+/).every((w) => t.includes(w)) }
+export const digits = (s: string) => strip(s).replace(/\D/g, '').slice(0, 5)
+
+export const emptyCount: Count = { available: null, box: '', carton: '', expires: '', note: '' }
+export const quantity = (box: number | null | '' | string, carton: number | null | '' | string) =>
+  [Number(box) ? `${box} علبة` : '', Number(carton) ? `${carton} كرتون` : ''].filter(Boolean).join(' و')
+
+/** Arabic counts the noun differently for one, two, three to ten, and above. */
+export const itemCount = (n: number) => (n === 1 ? 'صنف واحد' : n === 2 ? 'صنفان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} أصناف` : n % 100 > 10 ? `${n} صنفًا` : `${n} صنف`)
+
+export const statusText: Record<Status, string> = {
+  draft: 'مسودة', submitted: 'بانتظار المشرف', returned: 'مُرجع إليك', approved: 'عند المدير', raised: 'عند المدير العام', seen: 'اطّلع عليه المدير العام',
+}
