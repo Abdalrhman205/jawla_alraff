@@ -64,15 +64,31 @@ class AccountsTest extends TestCase
         $this->postJson('/api/login', ['username' => 'x', 'password' => 'y'])->assertTooManyRequests();
     }
 
-    public function test_only_the_general_manager_creates_accounts_and_the_reporting_line_is_checked(): void
+    public function test_each_level_adds_and_corrects_only_the_accounts_below_it(): void
     {
-        $new = ['name' => 'مندوب جديد', 'username' => 'rep_new', 'password' => 'long-enough', 'role' => 'rep', 'manager_id' => $this->supervisor->id];
-        foreach ([$this->rep, $this->supervisor, $this->manager] as $user) {
-            $this->as($user)->postJson('/api/users', $new)->assertForbidden();
+        $new = fn (string $username, string $role, ?int $manager = null) => ['name' => 'جديد', 'username' => $username, 'password' => 'long-enough', 'role' => $role, 'manager_id' => $manager];
+        $stranger = User::factory()->role(Role::Supervisor)->create(['manager_id' => User::factory()->role(Role::Manager)->create(['manager_id' => $this->gm->id])->id]);
+        $theirs = User::factory()->role(Role::Rep)->create(['manager_id' => $stranger->id]);
+
+        $this->as($this->rep)->postJson('/api/users', $new('a1', 'rep', $this->supervisor->id))->assertForbidden();
+        // Always under themselves, whatever the request says.
+        $this->as($this->supervisor)->postJson('/api/users', $new('a2', 'rep', $stranger->id))->assertCreated()->assertJsonPath('manager_id', $this->supervisor->id);
+        $this->as($this->manager)->postJson('/api/users', $new('a3', 'supervisor'))->assertCreated()->assertJsonPath('manager_id', $this->manager->id);
+        $this->as($this->manager)->postJson('/api/users', $new('a4', 'rep', $this->supervisor->id))->assertCreated();
+        $this->as($this->manager)->postJson('/api/users', $new('a5', 'rep', $stranger->id))->assertJsonValidationErrors('manager_id');
+        foreach ([[$this->supervisor, 'supervisor'], [$this->supervisor, 'general_manager'], [$this->manager, 'manager'], [$this->manager, 'general_manager']] as [$user, $role]) {
+            $this->as($user)->postJson('/api/users', $new('a6', $role, $this->gm->id))->assertJsonValidationErrors('role');
         }
-        $this->as($this->gm)->postJson('/api/users', ['manager_id' => $this->manager->id] + $new)->assertJsonValidationErrors('manager_id');
-        $this->as($this->gm)->postJson('/api/users', $new)->assertCreated();
-        $this->assertNotSame('long-enough', User::firstWhere('username', 'rep_new')->password);
+        $this->as($this->gm)->postJson('/api/users', $new('a7', 'rep', $this->manager->id))->assertJsonValidationErrors('manager_id');
+        $this->as($this->gm)->postJson('/api/users', $new('a8', 'manager', $this->gm->id))->assertCreated();
+        $this->assertNotSame('long-enough', User::firstWhere('username', 'a8')->password);
+
+        $body = fn (User $u, array $change = []) => $change + $u->only('name', 'username', 'role', 'manager_id');
+        $this->as($this->supervisor)->putJson("/api/users/{$this->rep->id}", $body($this->rep, ['name' => 'اسم آخر']))->assertOk();
+        $this->as($this->supervisor)->putJson("/api/users/{$this->rep->id}", $body($this->rep, ['role' => 'manager']))->assertJsonValidationErrors('role');
+        foreach ([[$this->supervisor, $theirs], [$this->supervisor, $this->supervisor], [$this->supervisor, $this->gm], [$this->manager, $theirs], [$this->manager, $this->manager], [$this->manager, $this->gm]] as [$user, $target]) {
+            $this->as($user)->putJson("/api/users/{$target->id}", $body($target, ['password' => 'taken-over']))->assertNotFound();
+        }
     }
 
     public function test_a_new_password_from_the_general_manager_ends_the_old_sessions(): void

@@ -22,17 +22,16 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate($this->rules() + ['password' => ['required', Password::min(8)]]);
-        $this->checkManager(Role::from($data['role']), $data['manager_id'] ?? null);
+        $data = $this->placed($request->user(), $request->validate($this->rules($request->user()) + ['password' => ['required', Password::min(8)]]));
 
         return response()->json($this->present($this->persist(new User, $data)), 201);
     }
 
     public function update(Request $request, User $user)
     {
-        $data = $request->validate($this->rules($user) + ['password' => ['sometimes', Password::min(8)]]);
+        abort_unless(User::visibleTo($request->user())->whereKey($user->id)->exists() && in_array($user->role, $request->user()->role->manages(), true), 404);
+        $data = $this->placed($request->user(), $request->validate($this->rules($request->user(), $user) + ['password' => ['sometimes', Password::min(8)]]));
         $role = Role::from($data['role']);
-        $this->checkManager($role, $data['manager_id'] ?? null);
 
         $suspending = $user->is_active && ! ($data['is_active'] ?? true);
         $moving = $role !== $user->role || ($data['manager_id'] ?? null) !== $user->manager_id;
@@ -70,29 +69,45 @@ class UserController extends Controller
         return $user->toArray() + ['role' => $user->role, 'role_label' => $user->role->label()];
     }
 
-    private function rules(?User $user = null): array
+    private function rules(User $actor, ?User $user = null): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:60', 'alpha_dash:ascii', Rule::unique('users')->ignore($user)],
             'phone' => ['nullable', 'string', 'max:30'],
-            'role' => ['required', Rule::enum(Role::class)],
+            'role' => ['required', Rule::enum(Role::class)->only($actor->role->manages())],
             'manager_id' => ['nullable', 'integer'],
             'is_active' => ['boolean'],
         ];
     }
 
-    private function checkManager(Role $role, ?int $managerId): void
+    /**
+     * Puts the account under the right person: directly under whoever adds it, or under someone in their own team.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function placed(User $actor, array $data): array
     {
+        $role = Role::from($data['role']);
         $expected = $role->reportsTo();
+        $data['manager_id'] ??= null;
+
+        if ($expected === $actor->role && $actor->role !== Role::GeneralManager) {
+            $data['manager_id'] = $actor->id;
+
+            return $data;
+        }
         $valid = $expected
-            ? User::role($expected)->whereKey($managerId)->where('is_active', true)->exists()
-            : $managerId === null;
+            ? User::role($expected)->visibleTo($actor)->whereKey($data['manager_id'])->where('is_active', true)->exists()
+            : $data['manager_id'] === null;
 
         if (! $valid) {
             throw ValidationException::withMessages(['manager_id' => $expected
-                ? "حساب ال{$role->label()} يجب أن يتبع حساب {$expected->label()} نشطًا."
+                ? "حساب ال{$role->label()} يجب أن يتبع حساب {$expected->label()} نشطًا في فريقك."
                 : 'المدير العام لا يتبع أحدًا.']);
         }
+
+        return $data;
     }
 }

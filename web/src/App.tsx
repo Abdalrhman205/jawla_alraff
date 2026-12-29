@@ -1,7 +1,8 @@
-import { Bell, CalendarCheck, CalendarClock, CalendarDays, ClipboardCheck, House, Map as MapIcon, Package, Store, UserRound, Users as UsersIcon } from 'lucide-react'
-import { lazy, Suspense, useEffect } from 'react'
+import { Bell, CalendarCheck, CalendarClock, CalendarDays, ClipboardCheck, House, Package, Store, UserRound, Users as UsersIcon } from 'lucide-react'
+import { useEffect } from 'react'
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
-import { ConnectionBar, Loading, RoleContext } from './components/ui'
+import { ConnectionBar, Loading, Logos, RoleContext } from './components/ui'
+import { appName } from './lib/brand'
 import { useMe } from './lib/data'
 import { useSyncState } from './lib/sync'
 import type { Me, Role } from './lib/types'
@@ -24,8 +25,6 @@ import { NewStore, StoreDetails } from './screens/supervisor/StoreEdit'
 import StoreList from './screens/supervisor/StoreList'
 import Stores from './screens/supervisor/Stores'
 
-const MapPage = lazy(() => import('./screens/MapPage'))
-
 export default function App({ demo }: { demo?: string }) {
   const me = useMe()
   const session = useSyncState()
@@ -45,11 +44,10 @@ export default function App({ demo }: { demo?: string }) {
         <Route path="/" element={rep ? <Home me={me} /> : supervisor ? <Overview me={me} /> : <Dashboard me={me} />} />
         {rep && <Route path="/store/:id" element={<StorePage me={me} />} />}
         {rep && <Route path="/week" element={<Week />} />}
-        {rep && <Route path="/map" element={<Suspense fallback={<Loading />}><MapPage /></Suspense>} />}
         {me.role !== 'rep' && <Route path="/reports" element={<Reports key={me.role} role={me.role} />} />}
         {!rep && <Route path="/expiry" element={<Expiry />} />}
         {(supervisor || top) && <Route path="/items" element={<Items />} />}
-        {top && <Route path="/users" element={<Users me={me} />} />}
+        {!rep && <Route path="/users" element={<Users me={me} />} />}
         {supervisor && <>
           <Route path="/stores" element={<Stores />} />
           <Route path="/stores/new" element={<NewStore />} />
@@ -75,12 +73,13 @@ const home: Tab = { to: '/', text: 'الرئيسية', icon: House }
 const reports: Tab = { to: '/reports', text: 'التقارير', icon: ClipboardCheck }
 const expiry: Tab = { to: '/expiry', text: 'الصلاحية', icon: CalendarClock }
 const items: Tab = { to: '/items', text: 'الأصناف', icon: Package, wideOnly: true }
+const users: Tab = { to: '/users', text: 'الحسابات', icon: UsersIcon }
 const tabsOf: Record<Role, Tab[]> = {
-  rep: [{ to: '/', text: 'زياراتي', icon: CalendarCheck }, { to: '/week', text: 'أسبوعي', icon: CalendarDays }, { to: '/map', text: 'الخريطة', icon: MapIcon }, notices, account],
+  rep: [{ to: '/', text: 'زياراتي', icon: CalendarCheck }, { to: '/week', text: 'أسبوعي', icon: CalendarDays }, notices, account],
   // A phone has room for five. The others are one tap away from the first screen.
-  supervisor: [home, reports, { to: '/stores', text: 'المحلات', icon: Store }, expiry, items, { ...notices, wideOnly: true }, account],
-  manager: [home, reports, expiry, notices, account],
-  general_manager: [home, reports, expiry, { to: '/users', text: 'الحسابات', icon: UsersIcon }, items, { ...notices, wideOnly: true }, account],
+  supervisor: [home, reports, { to: '/stores', text: 'المحلات', icon: Store }, expiry, items, { ...users, wideOnly: true }, { ...notices, wideOnly: true }, account],
+  manager: [home, reports, expiry, users, { ...notices, wideOnly: true }, account],
+  general_manager: [home, reports, expiry, users, items, { ...notices, wideOnly: true }, account],
 }
 
 /** Along the bottom of a phone. Management also gets a side menu on a wide screen. */
@@ -91,7 +90,7 @@ function Tabs({ me }: { me: Me }) {
     <>
       <div className={side ? 'lg:pr-60' : ''}><Outlet /></div>
       <nav aria-label="التنقل" className={`fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] ${side ? 'lg:top-0 lg:left-auto lg:w-60 lg:border-t-0 lg:border-l lg:p-3' : ''}`}>
-        {side && <p className="mb-4 px-3 pt-2 text-2xl font-black text-brand-deep max-lg:hidden">جولة الرف</p>}
+        {side && <div className="mb-4 border-b border-line pb-3 max-lg:hidden"><Logos size="h-16" /><p className="mt-2 text-center text-sm font-bold text-muted">{appName}</p></div>}
         <div className={`mx-auto flex max-w-md ${side ? 'lg:max-w-none lg:flex-col lg:gap-1' : ''}`}>
           {tabs.map(({ to, text, icon: Icon, wideOnly }) => (
             <NavLink key={to} to={to} end={to !== '/stores'} className={({ isActive }) => `relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-bold ${wideOnly ? 'max-lg:hidden' : ''} ${side ? 'lg:min-h-12 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-base' : ''} ${isActive ? `text-brand-deep before:absolute before:top-0 before:h-1 before:w-10 before:rounded-b-full before:bg-accent ${side ? 'lg:bg-ground lg:before:hidden' : ''}` : 'text-muted'}`}>

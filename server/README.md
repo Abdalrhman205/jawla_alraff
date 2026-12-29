@@ -23,7 +23,7 @@ php artisan serve
 - وجّه النطاق الفرعي إلى مجلد `server/public` فقط، لا إلى `server`.
 - في `.env`: ‏`APP_ENV=production` و`APP_DEBUG=false` و`SESSION_SECURE_COOKIE=true`، و`SANCTUM_STATEFUL_DOMAINS` باسم النطاق الفرعي.
 - `composer install --no-dev --optimize-autoloader` ثم `php artisan migrate --seed --force`.
-- أنشئ أول حساب: `php artisan jawla:general-manager USERNAME "الاسم"`، ثم يضيف المدير العام بقية الحسابات.
+- أنشئ أول حساب: `php artisan jawla:general-manager USERNAME "الاسم"`، ثم يضيف كل مسؤول الحسابات التي تحته.
 - صور الزيارات خاصة في `storage/app/private` ويجب أن يشملها النسخ الاحتياطي مع قاعدة البيانات.
 
 ## الأدوار

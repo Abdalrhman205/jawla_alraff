@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, ChevronLeft, CircleCheckBig, CircleDashed, Footprints, Inbox, Package, Phone, Store as StoreIcon } from 'lucide-react'
+import { AlertTriangle, Bell, ChevronLeft, CircleCheckBig, CircleDashed, Footprints, Inbox, Package, Phone, Store as StoreIcon, Users } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { Alert, Chip, Empty, Loading, Stats, TopBar } from '../../components/ui'
 import { clock, longDate, storeCount, today } from '../../lib/format'
@@ -17,7 +17,7 @@ export default function Overview({ me }: { me: Me }) {
   const done = data.reps.reduce((n, r) => n + r.done, 0)
   return (
     <>
-      <TopBar title={`أهلًا ${me.name}`} sub={longDate(today())} tall end={
+      <TopBar title={`أهلًا ${me.name}`} sub={longDate(today())} logo tall end={
         <button type="button" onClick={() => nav('/notices')} aria-label={`الإشعارات، ${me.unread_notifications} غير مقروءة`} className="relative grid size-11 place-items-center rounded-full hover:bg-white/10 lg:hidden"><Bell />{me.unread_notifications > 0 && <span className="tnum absolute top-0 left-0 grid min-w-5 place-items-center rounded-full bg-no px-1 text-[11px] font-bold">{me.unread_notifications}</span>}</button>
       } />
       <Stats items={[
@@ -37,7 +37,7 @@ export default function Overview({ me }: { me: Me }) {
         </section>
         <section>
           <h2 className="mb-2 flex min-h-11 items-center text-lg font-extrabold">المندوبون اليوم</h2>
-          {!data.reps.length && <Empty>لا يوجد مندوبون في فريقك. المدير العام ينشئ حساباتهم.</Empty>}
+          {!data.reps.length && <Empty>لا يوجد مندوبون في فريقك. أضف حساباتهم من «الحسابات».</Empty>}
           <ul className="grid grid-cols-1 gap-2">
             {data.reps.map((r) => (
               <li key={r.id} className="flex items-center gap-2 rounded-2xl border border-line bg-white p-2 ps-4">
@@ -53,6 +53,7 @@ export default function Overview({ me }: { me: Me }) {
             ))}
           </ul>
         </section>
+        <Link to="/users" className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-white p-4 font-bold lg:hidden"><Users className="text-brand" /><span className="flex-1">حسابات المندوبين</span><ChevronLeft /></Link>
         <Link to="/items" className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-white p-4 font-bold lg:hidden"><Package className="text-brand" /><span className="flex-1">الأصناف وصورها</span><ChevronLeft /></Link>
       </main>
     </>

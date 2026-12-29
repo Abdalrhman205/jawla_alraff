@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // The name people see. The interface is built from the same file.
+    'brand' => json_decode(file_get_contents(base_path('brand.json')), true)['name'],
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

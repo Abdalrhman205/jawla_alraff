@@ -19,7 +19,7 @@ const blank: Form = { name: '', username: '', phone: '', role: 'rep', manager_id
 /** Twelve signs without the ones that look alike, so it can be read out over the phone. */
 const randomPassword = () => { const signs = 'abcdefghjkmnpqrstuvwxyz23456789'; return [...crypto.getRandomValues(new Uint32Array(12))].map((n) => signs[n % signs.length]).join('') }
 
-/** Accounts, by role. Only the general manager opens this page. */
+/** Accounts, by role. Everyone in management adds and corrects the accounts below their own; the server checks it again. */
 export default function Users({ me }: { me: Me }) {
   const { data, error, reload } = useRemote<User[]>('users')
   const [query, setQuery] = useState('')
@@ -28,9 +28,10 @@ export default function Users({ me }: { me: Me }) {
   const [saved, setSaved] = useState('')
   const [shown, setShown] = useState(true)
   const [busy, setBusy] = useState(false)
-  const open = (u?: User) => { setProblem(''); setSaved(''); setShown(true); setForm(u ? { id: u.id, name: u.name, username: u.username, phone: u.phone ?? '', role: u.role, manager_id: u.manager_id ?? '', is_active: u.is_active, password: '' } : blank) }
+  const mine = roles.slice(0, me.role === 'general_manager' ? 4 : roles.findIndex((r) => r.role === me.role))
+  const open = (u?: User) => { setProblem(''); setSaved(''); setShown(true); setForm(u ? { id: u.id, name: u.name, username: u.username, phone: u.phone ?? '', role: u.role, manager_id: u.manager_id ?? '', is_active: u.is_active, password: '' } : { ...blank, manager_id: me.role === 'supervisor' ? me.id : '' }) }
   const above = form && roles.find((r) => r.role === form.role)!.above
-  const bosses = data?.filter((u) => u.role === above && (u.is_active || u.id === form?.manager_id)) ?? []
+  const bosses = above === me.role ? [me] : data?.filter((u) => u.role === above && (u.is_active || u.id === form?.manager_id)) ?? []
   const save = async () => {
     if (!form) return
     setBusy(true)
@@ -56,7 +57,8 @@ export default function Users({ me }: { me: Me }) {
         </div>
         {error && <Alert>{error}</Alert>}
         {saved && <p role="status" className="rounded-xl bg-ok-soft p-3 text-sm font-bold text-ok">{saved}</p>}
-        {!found ? !error && <Loading /> : !found.length && <Empty>لا يوجد حساب بهذا البحث.</Empty>}
+        {me.role !== 'general_manager' && <p className="text-sm text-muted">{me.role === 'manager' ? 'تضيف هنا المشرفين الذين يتبعونك ومندوبيهم.' : 'تضيف هنا المندوبين الذين يتبعونك.'}</p>}
+        {!found ? !error && <Loading /> : !found.length && <Empty>{query.trim() ? 'لا يوجد حساب بهذا البحث.' : 'لا توجد حسابات بعد. ابدأ بحساب جديد.'}</Empty>}
         {[...roles].reverse().map(({ role, many }) => {
           const list = found?.filter((u) => u.role === role) ?? []
           return list.length > 0 && <section key={role}>
@@ -76,7 +78,7 @@ export default function Users({ me }: { me: Me }) {
           <label className="col-span-2 grid gap-1 text-sm font-bold">الاسم<input required maxLength={255} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputStyle} /></label>
           <label className="grid gap-1 text-sm font-bold">اسم المستخدم<input required maxLength={60} dir="ltr" autoCapitalize="none" autoComplete="off" pattern="[A-Za-z0-9_\-]+" title="حروف إنجليزية وأرقام فقط" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} className={inputStyle} /></label>
           <label className="grid gap-1 text-sm font-bold">الهاتف<input type="tel" maxLength={30} dir="ltr" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputStyle} /></label>
-          <label className={`grid gap-1 text-sm font-bold ${above ? '' : 'col-span-2'}`}>الدور<select value={form.role} disabled={form.id === me.id} onChange={(e) => setForm({ ...form, role: e.target.value as Role, manager_id: '' })} className={inputStyle}>{roles.map((r) => <option key={r.role} value={r.role}>{r.one}</option>)}</select></label>
+          <label className={`grid gap-1 text-sm font-bold ${above ? '' : 'col-span-2'}`}>الدور<select value={form.role} disabled={form.id === me.id || mine.length === 1} onChange={(e) => setForm({ ...form, role: e.target.value as Role, manager_id: roles.find((r) => r.role === e.target.value)!.above === me.role ? me.id : '' })} className={inputStyle}>{mine.map((r) => <option key={r.role} value={r.role}>{r.one}</option>)}</select></label>
           {above && <label className="grid gap-1 text-sm font-bold">يتبع<select required value={form.manager_id} onChange={(e) => setForm({ ...form, manager_id: Number(e.target.value) || '' })} className={inputStyle}><option value="">اختر {roles.find((r) => r.role === above)!.one}</option>{bosses.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>}
           <div className="col-span-2 grid gap-1 text-sm font-bold"><label htmlFor="new-password">{form.id ? 'كلمة مرور جديدة (اتركها فارغة إن لم تتغير)' : 'كلمة المرور (8 أحرف على الأقل)'}</label>
             <span className="flex gap-2"><span className="relative min-w-0 flex-1"><input id="new-password" type={shown ? 'text' : 'password'} required={!form.id} minLength={8} dir="ltr" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={`${inputStyle} w-full pl-12`} /><button type="button" onClick={() => setShown(!shown)} aria-label={shown ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} className="absolute inset-y-0 left-0 grid w-12 place-items-center text-muted">{shown ? <EyeOff className="size-5" /> : <Eye className="size-5" />}</button></span>

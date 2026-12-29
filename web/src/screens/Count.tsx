@@ -5,7 +5,7 @@ import { ItemCard } from '../components/ItemCard'
 import { Alert, Button, Empty, Loading, Sheet, TopBar } from '../components/ui'
 import { counted, useCatalog, useDraft, usePhotos, useSchedule } from '../lib/data'
 import { db, uuid } from '../lib/db'
-import { emptyCount, expiryState, itemCount, longDate, matches } from '../lib/format'
+import { emptyCount, itemCount, longDate, matches } from '../lib/format'
 import { edit, sync, syncSoon } from '../lib/sync'
 import type { Count as ItemCount, Me, Photo } from '../lib/types'
 
@@ -21,7 +21,6 @@ export default function Count({ me }: { me: Me }) {
   const schedule = useSchedule()
   const [cat, setCat] = useState(0)
   const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState('')
   const [problem, setProblem] = useState('')
   const [asking, setAsking] = useState(false)
   const [quick, setQuick] = useState(remembered)
@@ -65,18 +64,10 @@ export default function Count({ me }: { me: Me }) {
   const total = company.categories.reduce((n, c) => n + c.products.length, 0)
   const doneIn = (i: number) => company.categories[i]!.products.filter((p) => (draft.items[p.id]?.available ?? null) !== null).length
   const done = counted(draft)
-  const pass = (pid: number) => {
-    const c = draft.items[pid]
-    if (filter === 'todo') return (c?.available ?? null) === null
-    if (filter === 'yes') return c?.available === true && !expiryState(c.expires)
-    if (filter === 'no') return c?.available === false
-    if (filter === 'near') return c?.available === true && !!expiryState(c.expires)
-    return true
-  }
-  // One section at a time; searching or filtering looks through all of them.
-  const wide = !!query.trim() || !!filter
+  // One section at a time; searching looks through all of them.
+  const wide = !!query.trim()
   const items = (wide ? company.categories.flatMap((c) => c.products) : company.categories[cat]!.products)
-    .filter((p) => pass(p.id) && (!query.trim() || matches(`${p.name} ${p.packing ?? ''}`, query)))
+    .filter((p) => !wide || matches(`${p.name} ${p.packing ?? ''}`, query))
   const unmarked = wide ? [] : items.filter((p) => (draft.items[p.id]?.available ?? null) === null)
   /** For a shelf where nearly everything is there: mark the rest at once, then correct the few that are not. */
   const fill = () => {
@@ -88,19 +79,19 @@ export default function Count({ me }: { me: Me }) {
     void edit(id, (d) => filled.forEach((pid) => { const c = d.items[pid]; if (c?.available && !c.box && !c.carton && !c.expires) d.items[pid] = { ...c, available: null } }))
     setFilled([])
   }
-  const go = (i: number) => { setCat(i); setQuery(''); setFilter(''); setFilled([]); scrollTo(0, 0) }
+  const go = (i: number) => { setCat(i); setQuery(''); setFilled([]); scrollTo(0, 0) }
 
   return (
     <>
       <div className="sticky top-0 z-20">
         <TopBar title={a?.store.name ?? 'الحصر'} sub={<span className="tnum">{done} من {itemCount(total)}</span>} back="/">
-          <div role="progressbar" aria-label="تقدم الحصر" aria-valuenow={done} aria-valuemax={total} className="mt-3 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
+          <div role="progressbar" aria-label="تقدم الحصر" aria-valuenow={done} aria-valuemax={total} className="mt-3 h-2 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-spark transition-[width]" style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div>
         </TopBar>
         <nav aria-label="الأقسام" className="border-b border-line bg-white">
           <div ref={chips} className="scroll-none mx-auto flex max-w-5xl gap-2 overflow-x-auto px-4 py-2">
             {company.categories.map((c, i) => {
               const on = !wide && i === cat
-              return <button key={c.id} type="button" aria-current={on || undefined} onClick={() => go(i)} className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${on ? 'bg-accent text-ink' : 'bg-ground text-ink'}`}>{c.name} <span className="tnum font-semibold opacity-75">{doneIn(i)}/{c.products.length}</span></button>
+              return <button key={c.id} type="button" aria-current={on || undefined} onClick={() => go(i)} className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-bold ${on ? 'bg-accent text-white' : 'bg-ground text-ink'}`}>{c.name} <span className="tnum font-semibold opacity-75">{doneIn(i)}/{c.products.length}</span></button>
             })}
           </div>
         </nav>
@@ -121,10 +112,7 @@ export default function Count({ me }: { me: Me }) {
           </div>
           {!draft.sentBefore && <div className="border-t border-line p-2"><Button className="w-full border-0 text-no" onClick={() => setAsking(true)}>حذف هذه الزيارة</Button></div>}
         </details>
-        <div className="flex gap-2">
-          <label className="relative min-w-0 flex-1"><Search className="absolute top-3.5 right-3 size-5 text-muted" /><input type="search" aria-label="بحث في الأصناف" placeholder="ابحث باسم الصنف أو وزنه" value={query} onChange={(e) => setQuery(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-white pr-10 pl-3" /></label>
-          <select aria-label="تصفية" value={filter} onChange={(e) => setFilter(e.target.value)} className="h-12 w-32 rounded-xl border border-line bg-white px-2 font-bold"><option value="">الكل</option><option value="todo">لم يُحصر</option><option value="yes">متوفر</option><option value="no">ناقص</option><option value="near">صلاحية قريبة</option></select>
-        </div>
+        <label className="relative"><Search className="absolute top-3.5 right-3 size-5 text-muted" /><input type="search" aria-label="بحث في الأصناف" placeholder="ابحث باسم الصنف أو وزنه" value={query} onChange={(e) => setQuery(e.target.value)} className="h-12 w-full rounded-xl border border-line bg-white pr-10 pl-3" /></label>
         <div className="flex flex-wrap gap-2">
           <Button aria-pressed={quick} className={`flex-1 px-3 text-sm whitespace-nowrap ${quick ? 'border-brand bg-brand/8' : ''}`} onClick={() => { setQuick(!quick); try { localStorage.setItem('quick', quick ? '0' : '1') } catch { /* The choice then lasts for this visit only. */ } }}><Rows3 className="size-5" />{quick ? 'العرض الكامل' : 'عرض سريع'}</Button>
           {filled.length > 0 ? <Button className="flex-1 px-3 text-sm whitespace-nowrap" onClick={undo}>تراجع عن {itemCount(filled.length)}</Button>
@@ -134,7 +122,7 @@ export default function Count({ me }: { me: Me }) {
         <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
           {items.map((p) => <ItemCard key={p.id} quick={quick} product={p} count={draft.items[p.id]} photos={byProduct.get(p.id) ?? none} last={last.get(p.id)} onChange={change} onPhoto={addPhoto} onRemovePhoto={removePhoto} />)}
         </div>
-        {!items.length && <Empty>لا يوجد صنف مطابق. غيّر البحث أو التصفية.</Empty>}
+        {!items.length && <Empty>لا يوجد صنف مطابق. غيّر البحث.</Empty>}
       </main>
       <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto flex max-w-5xl gap-2 p-3">

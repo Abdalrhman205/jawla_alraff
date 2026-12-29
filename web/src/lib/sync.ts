@@ -3,7 +3,6 @@ import { api, ApiError, OfflineError } from './api'
 import { db, getCache, setCache } from './db'
 import { today } from './format'
 import { clearRemote } from './remote'
-import type { Point } from './geo'
 import type { Assignment, Company, Count, Draft, Me, Notice, Visit, VisitRow } from './types'
 
 export type SyncState = 'idle' | 'syncing' | 'offline' | 'auth' | 'error'
@@ -112,7 +111,6 @@ export function payload(d: Draft) {
   const int = (s: string) => (s === '' ? null : Number(s))
   return {
     store_id: d.storeId, company_id: d.companyId, visited_on: d.visitedOn, phone: d.phone || null,
-    ...(d.latitude != null && { latitude: d.latitude, longitude: d.longitude }),
     items: Object.entries(d.items).filter(([, c]) => c.available !== null).map(([id, c]) => ({
       product_id: Number(id), is_available: c.available, box_qty: int(c.box), carton_qty: int(c.carton),
       expires: /^\d{4}-\d{2}$/.test(c.expires) ? c.expires : null, note: c.note.trim() || null,
@@ -181,8 +179,8 @@ export async function openForEditing(id: string, userId: number) {
 }
 
 /** Sends one report now. Resolves to null when the server has it, or to the reason it does not. */
-export async function send(id: string, at?: Point): Promise<string | null> {
-  await db.drafts.update(id, { submit: 1, error: null, ...(at && { latitude: at.latitude, longitude: at.longitude, dirty: 1 }) })
+export async function send(id: string): Promise<string | null> {
+  await db.drafts.update(id, { submit: 1, error: null })
   await sync()
   const left = await db.drafts.get(id)
   if (!left) return null

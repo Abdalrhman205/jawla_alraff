@@ -86,7 +86,7 @@ test('a sent report shows as sent at once, even before the schedule is read agai
   await setCache('schedule', [row, { ...row, store: { id: 2 } }])
   await db.drafts.add(draft('a', { visitedOn: today() }))
   answer = (k) => { if (k === 'GET me') throw new TypeError('network') }
-  expect(await send('a', { latitude: 32.8, longitude: 13.1 })).toBeNull()
+  expect(await send('a')).toBeNull()
   const [one, two] = (await getCache<Assignment[]>('schedule'))!
   expect(one).toMatchObject({ sent_this_month: 2, today: [{ id: 'a', status: 'submitted' }] })
   expect(two).toMatchObject({ sent_this_month: 1, today: [] })

@@ -22,14 +22,14 @@ export function ShelfScene({ className = '' }: { className?: string }) {
           <g key={x} style={{ '--i': i } as React.CSSProperties}>
             {missing && <rect className="gap" x={x + 1} y="67" width="42" height="42" rx="11" fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="5 5" />}
             <g className={missing ? 'fill' : 'drop'}>
-              <rect x={x} y="66" width="44" height="44" rx="12" fill={missing ? 'var(--color-accent)' : '#fff'} />
+              <rect x={x} y="66" width="44" height="44" rx="12" fill={missing ? 'var(--color-spark)' : '#fff'} />
               <Icon x={x + 10} y={76} width={24} height={24} color={missing ? 'var(--color-ink)' : 'var(--color-brand)'} strokeWidth={1.9} />
             </g>
             {!missing && <g className="tick"><circle cx={x + 40} cy="66" r="9" fill="var(--color-ok)" stroke="#fff" strokeWidth="2" /><path d={`M${x + 36} 66 l3 3 l5 -6`} fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></g>}
           </g>
         )
       })}
-      <g className="scan" fill="none" stroke="var(--color-accent)" strokeWidth="3.5" strokeLinecap="round">
+      <g className="scan" fill="none" stroke="var(--color-spark)" strokeWidth="3.5" strokeLinecap="round">
         <path d="M238 72 v-6 q0 -6 6 -6 h6 M282 60 h6 q6 0 6 6 v6 M294 104 v6 q0 6 -6 6 h-6 M250 116 h-6 q-6 0 -6 -6 v-6" />
       </g>
       <rect x="0" y="112" width="300" height="6" rx="3" fill="#fff" />

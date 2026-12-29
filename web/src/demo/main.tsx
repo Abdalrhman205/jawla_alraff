@@ -11,8 +11,6 @@ import * as server from './server'
 
 setTransport(server.handle)
 setUrls(server.productImage, server.photo)
-// A page inside a frame may not ask for the real place, so the example stands at an invented one.
-Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: (found: (p: unknown) => void) => setTimeout(() => found({ coords: { latitude: 32.884, longitude: 13.165, accuracy: 12 } }), 500) } })
 
 const people = [['rep1', 'المندوب'], ['sup1', 'المشرف'], ['mgr1', 'المدير'], ['gm1', 'المدير العام']] as const
 

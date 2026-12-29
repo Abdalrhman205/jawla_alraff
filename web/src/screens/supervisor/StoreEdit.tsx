@@ -1,21 +1,18 @@
-import { LocateFixed, Pencil, Phone, Plus } from 'lucide-react'
+import { Pencil, Phone, Plus } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { DirectionsLink } from '../../components/Directions'
 import { Alert, Button, Empty, Loading, Sheet, TopBar } from '../../components/ui'
 import { api } from '../../lib/api'
 import { daysText } from '../../lib/format'
-import { located, myPosition, parsePoint } from '../../lib/geo'
 import { useRemote } from '../../lib/remote'
 import type { Company, ManagedStore, Overview, Page, StoreAssignment, VisitRow } from '../../lib/types'
 import { AssignFields, emptyPlan, planProblem, type Plan } from './AssignFields'
 import { inputStyle, ReportRow } from './Reports'
 
-const blank = { name: '', market: '', contact_name: '', phone: '', place: '' }
-const formOf = (s: ManagedStore) => ({ name: s.name, market: s.market ?? '', contact_name: s.contact_name ?? '', phone: s.phone ?? '', place: located(s) ? `${s.latitude}, ${s.longitude}` : '' })
+const blank = { name: '', market: '', contact_name: '', phone: '' }
+const formOf = (s: ManagedStore) => ({ name: s.name, market: s.market ?? '', contact_name: s.contact_name ?? '', phone: s.phone ?? '' })
 
 function StoreFields({ form, onChange }: { form: typeof blank; onChange: (f: typeof blank) => void }) {
-  const [error, setError] = useState('')
   const field = (key: keyof typeof blank, label: string, more = {}) => <label className="grid gap-1 text-sm font-bold">{label}<input value={form[key]} maxLength={255} onChange={(e) => onChange({ ...form, [key]: e.target.value })} className={inputStyle} {...more} /></label>
   return (
     <div className="grid gap-3 sm:grid-cols-2">
@@ -23,22 +20,11 @@ function StoreFields({ form, onChange }: { form: typeof blank; onChange: (f: typ
       {field('market', 'السوق أو المنطقة')}
       {field('contact_name', 'المسؤول في المحل')}
       {field('phone', 'الهاتف', { type: 'tel', dir: 'ltr', maxLength: 30, className: `${inputStyle} text-right` })}
-      <div className="grid gap-1 sm:col-span-2">
-        {field('place', 'الموقع (اختياري)', { dir: 'ltr', maxLength: 1000, placeholder: '32.8872, 13.1913' })}
-        <p className="text-sm text-muted">الصق الإحداثيات من خرائط Google، أو اتركه ليحفظه المندوب من داخل المحل.</p>
-        {error && <Alert>{error}</Alert>}
-        <Button className="justify-self-start" onClick={() => myPosition().then((p) => { onChange({ ...form, place: `${p.latitude.toFixed(6)}, ${p.longitude.toFixed(6)}` }); setError('') }, (e: Error) => setError(e.message))}><LocateFixed className="size-5" />أنا في المحل الآن</Button>
-      </div>
     </div>
   )
 }
 
-/** Null when the place is written in a way that cannot be read. */
-function body(form: typeof blank) {
-  const point = form.place.trim() ? parsePoint(form.place) : { latitude: null, longitude: null }
-  return point && { name: form.name.trim(), market: form.market.trim() || null, contact_name: form.contact_name.trim() || null, phone: form.phone.trim() || null, ...point }
-}
-const badPlace = 'لم أفهم الموقع. اكتبه هكذا: 32.8872, 13.1913'
+const body = (form: typeof blank) => ({ name: form.name.trim(), market: form.market.trim() || null, contact_name: form.contact_name.trim() || null, phone: form.phone.trim() || null })
 
 export function NewStore() {
   const nav = useNavigate()
@@ -50,14 +36,13 @@ export function NewStore() {
   const [busy, setBusy] = useState(false)
   async function save(e: FormEvent) {
     e.preventDefault()
-    const data = body(form)
-    const problem = !data ? badPlace : plan.rep_id ? planProblem(plan) : ''
+    const problem = plan.rep_id ? planProblem(plan) : ''
     if (problem) return setError(problem)
     setBusy(true)
     setError('')
     let id: number | undefined
     try {
-      id = (await api<{ id: number }>('POST', 'stores', data)).id
+      id = (await api<{ id: number }>('POST', 'stores', body(form))).id
       if (plan.rep_id) await api('POST', `stores/${id}/assignments`, plan)
       nav(`/stores/${id}`, { replace: true })
     } catch (e) {
@@ -116,7 +101,6 @@ export function StoreDetails({ note }: { note?: string }) {
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1">{store.contact_name && <b>{store.contact_name}</b>}{store.phone ? <a href={`tel:${store.phone}`} className="flex min-h-11 items-center gap-2 font-bold text-link"><Phone className="size-5" /><span dir="ltr">{store.phone}</span></a> : <span className="text-muted">بلا هاتف</span>}</p>
           <div className="flex flex-wrap gap-2">
             <Button className="flex-1" onClick={() => setForm(formOf(store))}><Pencil className="size-5" />تعديل البيانات</Button>
-            <DirectionsLink store={store} text={located(store) ? 'الطريق' : 'ابحث عنه في الخرائط'} />
           </div>
         </section>
         <section className="grid gap-3 rounded-2xl border border-line bg-white p-4">
@@ -137,7 +121,7 @@ export function StoreDetails({ note }: { note?: string }) {
         <Button className={store.is_active ? 'text-no' : ''} disabled={busy} onClick={() => run(() => api('PUT', `stores/${store.id}`, { name: store.name, is_active: !store.is_active }), () => {})}>{store.is_active ? 'إيقاف المحل مؤقتًا' : 'إعادة تشغيل المحل'}</Button>
       </main>
       {form && <Sheet title="تعديل بيانات المحل" onClose={() => setForm(undefined)}>
-        <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); const b = body(form); if (!b) return setProblem(badPlace); void run(() => api('PUT', `stores/${store.id}`, b), () => setForm(undefined)) }}>
+        <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); void run(() => api('PUT', `stores/${store.id}`, body(form)), () => setForm(undefined)) }}>
           <StoreFields form={form} onChange={setForm} />{problem && <Alert>{problem}</Alert>}<Button type="submit" look="accent" disabled={busy}>حفظ</Button>
         </form>
       </Sheet>}

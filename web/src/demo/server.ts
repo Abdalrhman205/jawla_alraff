@@ -2,7 +2,6 @@
 import images from 'virtual:demo-images'
 import catalog from '../../../server/database/data/catalog.json'
 import { expiryState, today, waitsFor } from '../lib/format'
-import { located } from '../lib/geo'
 import type { Assignment, Company, Expiring, ManagedStore, Me, Month, Notice, Overview, Product, Role, Status, StoreAssignment, User, Visit, VisitRow, Week } from '../lib/types'
 
 export const productImage = (path: string) => images[path.split('/').pop()!] ?? ''
@@ -29,12 +28,10 @@ let told: (username: string) => void = () => {}
 /** Lets the page around the app know who signed in. */
 export const onLogin = (f: typeof told) => { told = f }
 
-// Invented points around the city, only to show how the map works.
-const places = [[32.8925, 13.18], [32.879, 13.172], [32.8655, 13.196], [32.8735, 13.226], [32.8885, 13.243], [32.861, 13.151], [null, null], [32.85, 13.21], [32.845, 13.19], [32.87, 13.26], [null, null], [32.9, 13.2]]
 const hijaz = companies[0]!
 const link = (id: number, rep: Me, company = hijaz, weekdays = [6, 0, 1, 2, 3, 4], monthly_target = 4): StoreAssignment => ({ id, rep_id: rep.id, company_id: company.id, weekdays, monthly_target, rep: { id: rep.id, name: rep.name }, company: { id: company.id, name: company.name } })
 const stores: ManagedStore[] = ['جهاد مول', 'مماش', 'مول طرابلس', 'سوق الكريمية', 'سوق الشاطئ', 'قرجي', 'سوق النخيل', 'محل المثال 1', 'محل المثال 2', 'محل المثال 3', 'محل المثال 4', 'محل المثال 5'].map((name, i) => ({
-  id: i + 1, name, market: 'طرابلس', contact_name: null, phone: null, is_active: true, latitude: places[i]![0] ?? null, longitude: places[i]![1] ?? null,
+  id: i + 1, name, market: 'طرابلس', contact_name: null, phone: null, is_active: true,
   assignments: i === 11 ? [] : [link(i + 1, reps[i < 7 ? 0 : i < 9 ? 1 : 2]!)],
 }))
 const visits = new Map<string, Visit>()
@@ -64,7 +61,6 @@ for (const [i, store, days] of [[1, 1, 6], [2, 2, 9], [3, 3, 1], [4, 4, 1], [5, 
   v.visited_on = ago(days)
   v.items = companies[0]!.categories.flatMap((c) => c.products).map((p, k) => ({ product_id: p.id, product: p, is_available: k % 5 !== i, box_qty: k % 5 !== i ? 4 + ((k * 7) % 20) : null, carton_qty: null, expires_on: i > 2 && k % 23 === i ? monthEnd(ago(-20 * i).slice(0, 7)) : null, note: null }))
   v.submitted_at = days ? `${v.visited_on}T11:00:00` : new Date(Date.now() - i * 9e5).toISOString()
-  if (located(v.store)) Object.assign(v, { latitude: v.store.latitude + (i === 9 ? 0.012 : 0.0004), longitude: v.store.longitude })
   move(v, 'submitted', rep)
   if (days) move(v, 'approved', supervisor, i === 1 ? 'راجعت الكميات مع المندوب.' : null)
   if (i <= 2) move(v, 'raised', manager, i === 1 ? 'النقص يتكرر في هذا المحل.' : null)
@@ -158,6 +154,8 @@ const labels: Record<Role, string> = { rep: 'مندوب', supervisor: 'مشرف'
 function saveUser(id: number, d: User): Response {
   if (users.some((u) => u.username === d.username && u.id !== id)) return refuse('اسم المستخدم مستعمل من قبل.', 422)
   if (users.some((u) => u.manager_id === id && u.is_active) && !d.is_active) return refuse('انقل فريق هذا الحساب إلى مسؤول آخر أولًا.', 422)
+  const above: Partial<Record<Role, Role>> = { rep: 'supervisor', supervisor: 'manager', manager: 'general_manager' }
+  if (above[d.role] === me.role && me.role !== 'general_manager') d.manager_id = me.id
   const u = users.find((x) => x.id === id) ?? ({ id: ++n } as User)
   Object.assign(u, { name: d.name, username: d.username, phone: d.phone, role: d.role, role_label: labels[d.role], manager_id: d.manager_id, manager: users.find((x) => x.id === d.manager_id) ?? null, is_active: d.is_active })
   if (!users.includes(u)) users.push(u)
@@ -178,7 +176,7 @@ async function manage(method: string, a: string, id: string | undefined, b: stri
   if (a === 'expiring') return reply(expiring())
   if (a === 'stores') {
     const d = body as ManagedStore & { rep_id: number; company_id: number; weekdays: number[]; monthly_target: number; stores: { name: string; market: string | null; phone: string | null }[] }
-    const add = (x: Partial<ManagedStore>) => { const s: ManagedStore = { id: ++n, name: '', market: null, contact_name: null, phone: null, latitude: null, longitude: null, is_active: true, assignments: [], ...x }; stores.push(s); return s }
+    const add = (x: Partial<ManagedStore>) => { const s: ManagedStore = { id: ++n, name: '', market: null, contact_name: null, phone: null, is_active: true, assignments: [], ...x }; stores.push(s); return s }
     if (method === 'GET') return reply([...stores].sort((x, y) => x.name.localeCompare(y.name, 'ar')))
     if (id === 'bulk') {
       const added: string[] = [], skipped: string[] = []
@@ -259,12 +257,11 @@ export async function handle(method: string, url: string, body?: unknown): Promi
   }
   let v = visits.get(id)
   if (method === 'PUT') {
-    const d = body as { store_id: number; company_id: number; visited_on: string; phone: string | null; latitude?: number; longitude?: number; items: { product_id: number; is_available: boolean; box_qty: number | null; carton_qty: number | null; expires: string | null; note: string | null }[] }
+    const d = body as { store_id: number; company_id: number; visited_on: string; phone: string | null; items: { product_id: number; is_available: boolean; box_qty: number | null; carton_qty: number | null; expires: string | null; note: string | null }[] }
     v ??= blank(id, d.store_id, d.company_id)
     if (v.status !== 'draft' && v.status !== 'returned') return refuse('أُرسل هذا التقرير ولا يمكن تعديله.', 409)
     v.visited_on = d.visited_on
     v.phone = d.phone
-    if (d.latitude !== undefined) Object.assign(v, { latitude: d.latitude, longitude: d.longitude })
     v.items = d.items.map(({ expires, ...i }) => ({ ...i, expires_on: expires && monthEnd(expires), product: products.get(i.product_id)! }))
     visits.set(id, v)
   } else if (method === 'DELETE') {

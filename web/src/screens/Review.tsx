@@ -1,14 +1,13 @@
 import { AlertTriangle, Camera, Check, CircleCheckBig, LoaderCircle, Send, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { NextStore } from '../components/Directions'
+import { NextStore } from '../components/NextStore'
 import { ProductImage } from '../components/ProductImage'
 import { Alert, Button, Chip, Empty, Loading, Stats, TopBar } from '../components/ui'
 import { productsOf, useCatalog, useDraft, usePhotos, useSchedule } from '../lib/data'
 import { daysLeft, expiryState, itemCount, longDate, quantity } from '../lib/format'
-import { myPosition, type Point } from '../lib/geo'
 import { send } from '../lib/sync'
-import type { Count, Me, Product, Store } from '../lib/types'
+import type { Count, Me, Product } from '../lib/types'
 
 export default function Review({ me }: { me: Me }) {
   const { id = '' } = useParams()
@@ -20,11 +19,8 @@ export default function Review({ me }: { me: Me }) {
   const [problem, setProblem] = useState('')
   const [pressed, setPressed] = useState(false)
   const [busy, setBusy] = useState(false)
-  const place = useRef<Store>(undefined)
-  // Asked for while the rep reviews, so sending rarely has to wait for it. A report without a place is still accepted.
-  const here = useRef<Promise<Point | undefined>>(undefined)
-  useEffect(() => { here.current = myPosition().then((p) => (p.accuracy <= 200 ? p : undefined), () => undefined) }, [])
-  if (draft) place.current = schedule?.find((a) => a.store.id === draft.storeId)?.store
+  const place = useRef<number>(undefined)
+  if (draft) place.current = draft.storeId
   if (draft === undefined || !catalog || !schedule) return <Loading />
 
   // The draft leaves the phone only after the server confirms, so its absence means it arrived.
@@ -59,15 +55,13 @@ export default function Review({ me }: { me: Me }) {
         <Group title="أصناف ناقصة" rows={no} />
         <Group title="أصناف متوفرة" rows={yes} />
         <Button onClick={() => nav(`/count/${id}`)}>العودة للحصر</Button>
-        <p className="text-center text-sm text-muted">يُرفق مكانك وقت الإرسال مع التقرير ليعرف المشرف أنك كنت في المحل.</p>
       </main>
       <footer className="fixed inset-x-0 bottom-0 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto max-w-2xl p-3"><Button look="accent" className="min-h-13 w-full text-lg" disabled={!rows.length || half.length > 0} onClick={async () => {
           setPressed(true)
           setBusy(true)
           setProblem('')
-          const at = await Promise.race([here.current, new Promise<undefined>((r) => setTimeout(r, 2500))])
-          setProblem((await send(id, at)) ?? '')
+          setProblem((await send(id)) ?? '')
           setBusy(false)
         }}><Send className="size-5 -scale-x-100" />حفظ وإرسال إلى المشرف</Button></div>
       </footer>

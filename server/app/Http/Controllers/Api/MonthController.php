@@ -48,7 +48,7 @@ class MonthController extends Controller
         $temp = storage_path('framework/cache/mpdf');
         $pdf = new Mpdf(['tempDir' => $temp, 'default_font' => 'xbriyaz', 'format' => 'A4', 'margin_top' => 12, 'margin_bottom' => 16, 'margin_left' => 12, 'margin_right' => 12]);
         $pdf->SetDirectionality('rtl');
-        $pdf->SetTitle('تقرير جولة الرف '.$report->from->format('m/Y'));
+        $pdf->SetTitle(config('app.brand').' '.$report->from->format('m/Y'));
         $pdf->SetHTMLFooter('<div style="text-align:center;font-size:9pt;color:#54697a">صفحة {PAGENO} من {nbpg}</div>');
         $pdf->WriteHTML(view('month', ['report' => $report, 'summary' => $report->summary(), 'soon' => $soon])->render());
 

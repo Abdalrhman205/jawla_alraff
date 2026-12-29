@@ -1,4 +1,4 @@
-import { AlertTriangle, Bell, CalendarClock, ChevronDown, ChevronLeft, CircleCheckBig, FileDown, FileSpreadsheet, FileText, Footprints, Inbox, LoaderCircle, Package, Phone, X } from 'lucide-react'
+import { AlertTriangle, Bell, CalendarClock, ChevronDown, ChevronLeft, CircleCheckBig, FileDown, FileSpreadsheet, FileText, Footprints, Inbox, LoaderCircle, Package, PackageX, Phone } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ProductImage } from '../../components/ProductImage'
@@ -29,13 +29,13 @@ export default function Dashboard({ me }: { me: Me }) {
   const reports = (change: Record<string, string>) => `/reports?${new URLSearchParams({ status: 'all', from: `${month}-01`, to: `${month}-${String(new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate()).padStart(2, '0')}`, ...change })}`
   return (
     <>
-      <TopBar title={`أهلًا ${me.name}`} sub={longDate(today())} tall end={
+      <TopBar title={`أهلًا ${me.name}`} sub={longDate(today())} logo tall end={
         <button type="button" onClick={() => nav('/notices')} aria-label={`الإشعارات، ${me.unread_notifications} غير مقروءة`} className="relative grid size-11 place-items-center rounded-full hover:bg-white/10 lg:hidden"><Bell />{me.unread_notifications > 0 && <span className="tnum absolute top-0 left-0 grid min-w-5 place-items-center rounded-full bg-no px-1 text-[11px] font-bold">{me.unread_notifications}</span>}</button>
       } />
       <Stats items={[
-        { label: 'تقارير بانتظارك', value: data?.waiting ?? '…', icon: <Inbox />, tone: 'text-warn' },
-        { label: 'من الزيارات المطلوبة', value: data ? percent(data.visits.done, data.visits.required) : '…', icon: <Footprints />, tone: 'text-ok' },
-        { label: 'من الأصناف ناقص', value: data ? percent(data.shelf.missing, data.shelf.counted) : '…', icon: <X />, tone: 'text-no' },
+        { label: 'بانتظارك', value: data?.waiting ?? '…', note: data && 'تقرير', icon: <Inbox />, tone: 'text-warn' },
+        { label: 'إنجاز الزيارات', value: data ? percent(data.visits.done, data.visits.required) : '…', note: data && `${data.visits.done} من ${data.visits.required}`, icon: <Footprints />, tone: 'text-ok' },
+        { label: 'نسبة النواقص', value: data ? percent(data.shelf.missing, data.shelf.counted) : '…', note: data && `${data.shelf.missing} من ${data.shelf.counted}`, icon: <PackageX />, tone: 'text-no' },
       ]} />
       <main className="mx-auto grid max-w-5xl grid-cols-1 gap-6 p-4 pb-28 lg:grid-cols-2 lg:items-start">
         {error && <div className="lg:col-span-2"><Alert>{error}</Alert></div>}

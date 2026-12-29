@@ -2,7 +2,6 @@ import { ChevronLeft, CircleDashed, CircleCheckBig, Hourglass, LoaderCircle, Map
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { AgainSheet } from '../components/AgainSheet'
-import { DirectionsLink } from '../components/Directions'
 import { Alert, Button, Chip, Empty, Loading, StatusChip, Stats, TopBar } from '../components/ui'
 import { counted, productsOf, startVisit, useCatalog, useDrafts, useOpenVisits, useSchedule } from '../lib/data'
 import { longDate, shortDate, today } from '../lib/format'
@@ -90,7 +89,7 @@ export default function Home({ me }: { me: Me }) {
                 : remote ? <Button look="accent" className="flex-1" onClick={() => resume(remote.id)}>أكمل الحصر</Button>
                 : back ? <Button look="accent" className="flex-1" onClick={() => resume(back.id)}>صحّح التقرير</Button>
                 : <Button look={last ? 'line' : 'accent'} className="flex-1" onClick={() => (last ? setAgain(a) : act(() => startVisit(a, me)))}>{last ? 'زيارة أخرى' : 'ابدأ الزيارة'}</Button>}
-                <DirectionsLink store={a.store} />
+                {last && !active && !back && !remote && <Button className="flex-1" onClick={() => nav(`/visit/${last.id}`)}>عرض التقرير</Button>}
               </div>
             </li>
           )
@@ -113,7 +112,7 @@ export function Target({ done, target }: { done: number; target: number }) {
 function Shell({ me, stats, children }: { me: Me; stats?: Parameters<typeof Stats>[0]['items']; children: React.ReactNode }) {
   return (
     <>
-      <TopBar title={`أهلًا ${me.name}`} sub={longDate(today())} tall={!!stats} />
+      <TopBar title={`أهلًا ${me.name}`} sub={longDate(today())} logo tall={!!stats} />
       {stats && <Stats items={stats} />}
       <main className="mx-auto grid max-w-5xl gap-3 p-4 pb-28">{children}</main>
     </>

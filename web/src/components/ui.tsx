@@ -1,12 +1,14 @@
 import { AlertTriangle, ArrowRight, Check, Hourglass, LoaderCircle, RotateCcw, WifiOff, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import hijaz from '../assets/hijaz.png'
+import nawras from '../assets/nawras.png'
 import { sync, useSyncState } from '../lib/sync'
 import { statusFor, waitsFor } from '../lib/format'
 import type { Role, Status } from '../lib/types'
 
 const styles = {
-  accent: 'bg-accent text-ink hover:brightness-105',
+  accent: 'bg-accent text-white hover:bg-brand-deep',
   brand: 'bg-brand text-white hover:bg-brand-deep',
   line: 'border border-line bg-white text-ink hover:border-brand',
   danger: 'border border-no bg-white text-no hover:bg-no-soft',
@@ -48,20 +50,30 @@ export function ConnectionBar() {
   )
 }
 
-export function Stats({ items }: { items: { label: string; value: ReactNode; icon: ReactNode; tone?: string }[] }) {
+export function Stats({ items }: { items: { label: string; value: ReactNode; note?: ReactNode; icon: ReactNode; tone?: string }[] }) {
   return (
     <dl className="relative z-10 mx-auto -mt-9 flex w-[calc(100%-2rem)] max-w-5xl divide-x divide-line rounded-2xl bg-white py-3 shadow-md shadow-brand/10">
-      {items.map(({ label, value, icon, tone = 'text-brand-deep' }) => (
-        <div key={label} className="flex flex-1 flex-col items-center px-1 text-center">
-          <dd className={`flex items-center gap-1.5 text-2xl leading-tight font-black [&>svg]:size-5 ${tone}`}>{icon}<span className="tnum text-ink">{value}</span></dd>
-          <dt className="text-xs font-semibold text-muted">{label}</dt>
+      {items.map(({ label, value, note, icon, tone = 'text-brand-deep' }) => (
+        <div key={label} className="flex flex-1 basis-0 flex-col items-center px-1 text-center">
+          <dt className="order-last text-xs font-semibold text-muted">{label}</dt>
+          <dd className="flex flex-col items-center"><span aria-hidden="true" className={`[&>svg]:size-5 ${tone}`}>{icon}</span><span className="tnum text-2xl leading-tight font-black text-ink">{value}</span></dd>
+          {note && <dd className="tnum order-last text-xs text-muted">{note}</dd>}
         </div>
       ))}
     </dl>
   )
 }
 
-export function TopBar({ title, sub, back, children, end, tall }: { tall?: boolean; title: string; sub?: ReactNode; back?: string; end?: ReactNode; children?: ReactNode }) {
+/** Both companies, on white because the Hijaz mark is drawn for it. Nawras, the parent group, comes first and larger. */
+export const Logos = ({ className = '', size = 'h-28' }: { className?: string; size?: string }) => (
+  <div className={`flex items-center justify-center gap-5 bg-white ${className}`}>
+    <img src={nawras} alt="مجموعة النورس القابضة" className={size} />
+    <span aria-hidden="true" className="h-1/2 min-h-10 w-px bg-line" />
+    <img src={hijaz} alt="شركة الحجاز الدولية" className={`${size} max-h-[72%] w-auto object-contain`} />
+  </div>
+)
+
+export function TopBar({ title, sub, back, children, end, tall, logo }: { tall?: boolean; logo?: boolean; title: string; sub?: ReactNode; back?: string; end?: ReactNode; children?: ReactNode }) {
   const nav = useNavigate()
   return (
     <header className="bg-brand pt-[env(safe-area-inset-top)] text-white">
@@ -72,6 +84,7 @@ export function TopBar({ title, sub, back, children, end, tall }: { tall?: boole
             <h1 className="truncate text-xl leading-tight font-extrabold">{title}</h1>
             {sub && <p className="truncate text-sm text-white/90">{sub}</p>}
           </div>
+          {logo && <img src={nawras} alt="مجموعة النورس القابضة" className="h-13 shrink-0 brightness-0 invert lg:hidden" />}
           {end}
         </div>
         {children}

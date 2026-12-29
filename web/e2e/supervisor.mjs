@@ -10,7 +10,7 @@ const shots = process.argv[2]
 const password = readFileSync(new URL('../../server/database/seeders/DemoSeeder.php', import.meta.url), 'utf8').match(/'password' => '([^']+)'/)[1]
 const photo = readFileSync(new URL('../../server/public/images/products/p2622.jpg', import.meta.url))
 const browser = await chromium.launch()
-const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'ar', permissions: ['geolocation'], geolocation: { latitude: 32.8872, longitude: 13.1913, accuracy: 12 } })
+const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'ar' })
 const page = await ctx.newPage()
 page.setDefaultTimeout(10000)
 process.on('uncaughtException', async (e) => { console.error(e.message.slice(0, 600)); if (shots) { await page.screenshot({ path: `${shots}/failed.png` }); console.error(page.url(), (await page.locator('body').innerText()).slice(0, 400)) } process.exit(1) })
@@ -49,7 +49,7 @@ const items = (await rep('GET', '/api/products'))[0].categories[0].products
 async function report(store, extra = {}) {
   const a = schedule.find((x) => x.store.name === store)
   const id = randomUUID()
-  await rep('PUT', `/api/visits/${id}`, { store_id: a.store.id, company_id: a.company.id, visited_on: ymd, latitude: 32.9, longitude: 13.2, items: [
+  await rep('PUT', `/api/visits/${id}`, { store_id: a.store.id, company_id: a.company.id, visited_on: ymd, items: [
     { product_id: items[0].id, is_available: true, box_qty: 6, expires: ymd.slice(0, 7) }, { product_id: items[1].id, is_available: false }, { product_id: items[2].id, is_available: true, box_qty: 3 }], ...extra })
   await rep('POST', `/api/visits/${id}/photos`, undefined, { id: randomUUID(), product_id: String(items[0].id), photo: { name: 'a.jpg', mimeType: 'image/jpeg', buffer: photo } })
   await rep('POST', `/api/visits/${id}/submit`)
@@ -72,7 +72,6 @@ step('the first screen shows what waits and how each rep is doing')
 
 await page.getByRole('button', { name: /جهاد مول/ }).click()
 await page.getByText('مسار التقرير').waitFor()
-await page.getByText('موقع المحل غير محفوظ للمقارنة').waitFor()
 await shot('report')
 await page.getByRole('button', { name: 'صورة' }).first().click()
 await page.getByRole('dialog').getByRole('img').waitFor()
@@ -135,11 +134,6 @@ step('near expiry shows the store, rep, quantity and photo')
 await page.getByRole('link', { name: 'المحلات' }).click()
 await page.getByRole('button', { name: 'محل جديد' }).click()
 await page.getByLabel('اسم المحل').fill('سوق التجربة')
-await page.getByLabel(/الموقع/).fill('هنا')
-await page.getByRole('button', { name: 'حفظ المحل بلا مندوب' }).click()
-await page.getByText('لم أفهم الموقع').waitFor()
-await page.getByRole('button', { name: 'أنا في المحل الآن' }).click()
-await page.waitForFunction(() => [...document.querySelectorAll('input')].some((x) => x.value.startsWith('32.887200')))
 await page.getByLabel('المندوب').selectOption({ label: 'مندوب ثانٍ' })
 await page.getByLabel('أصناف شركة').selectOption({ index: 1 })
 await page.getByRole('button', { name: 'حفظ المحل وتعيينه' }).click()

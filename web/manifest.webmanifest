@@ -1,6 +1,6 @@
 {
-  "name": "جولة الرف",
-  "short_name": "جولة الرف",
+  "name": "%APP%",
+  "short_name": "%APP%",
   "lang": "ar",
   "dir": "rtl",
   "display": "standalone",

@@ -10,7 +10,11 @@
   .big { font-size: 18pt; font-weight: bold; color: #1d5f88; }
   .no { color: #c22f47; font-weight: bold; }
 </style>
-<h1>جولة الرف: التقرير الشهري</h1>
+<table><tr>
+  <td style="border:0;padding:0"><h1>التقرير الشهري</h1><p>{{ config('app.brand') }}</p></td>
+  <td style="border:0;padding:0;text-align:left;width:34mm"><img src="{{ resource_path('images/nawras.png') }}" style="height:20mm"></td>
+  <td style="border:0;padding:0;text-align:left;width:26mm"><img src="{{ resource_path('images/hijaz.png') }}" style="height:15mm"></td>
+</tr></table>
 <p>{{ collect($report->title())->map(fn ($v, $k) => "$k: $v")->implode(' | ') }}</p>
 @php
   $visits = $summary['visits'];

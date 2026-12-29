@@ -2,7 +2,6 @@ import { LoaderCircle, Phone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { AgainSheet } from '../components/AgainSheet'
-import { StoreLocation } from '../components/Directions'
 import { Alert, Button, Chip, Empty, Loading, StatusChip, TopBar } from '../components/ui'
 import { api } from '../lib/api'
 import { counted, startVisit, useDrafts, useSchedule } from '../lib/data'
@@ -65,7 +64,6 @@ export default function StorePage({ me }: { me: Me }) {
           <Target done={a.sent_this_month} target={a.monthly_target} />
           <Button look="accent" onClick={async () => (a.today.some((v) => !['draft', 'returned'].includes(v.status)) ? setAgain(true) : nav(`/count/${await startVisit(a, me)}`))}>ابدأ زيارة</Button>
         </section>
-        <StoreLocation store={a.store} />
         {again && <AgainSheet a={a} me={me} onClose={() => setAgain(false)} />}
         <h2 className="text-lg font-extrabold">سجل الزيارات</h2>
         {note && <Alert>{note}</Alert>}

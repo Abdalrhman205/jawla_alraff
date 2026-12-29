@@ -19,6 +19,21 @@ enum Role: string
         };
     }
 
+    /**
+     * The roles this one may add and correct accounts for: those below it, and for the general manager all of them.
+     *
+     * @return list<self>
+     */
+    public function manages(): array
+    {
+        return match ($this) {
+            self::Rep => [],
+            self::Supervisor => [self::Rep],
+            self::Manager => [self::Rep, self::Supervisor],
+            self::GeneralManager => self::cases(),
+        };
+    }
+
     /** The role a user of this role reports to. */
     public function reportsTo(): ?self
     {

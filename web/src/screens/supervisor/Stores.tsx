@@ -1,9 +1,8 @@
-import { ListPlus, MapPinOff, Plus, UserRoundX } from 'lucide-react'
+import { ListPlus, Plus, UserRoundX } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Alert, Button, Chip, Empty, Loading, TopBar } from '../../components/ui'
 import { daysText, matches, storeCount } from '../../lib/format'
-import { located } from '../../lib/geo'
 import { useRemote } from '../../lib/remote'
 import type { ManagedStore, Overview } from '../../lib/types'
 import { inputStyle } from './Reports'
@@ -38,9 +37,8 @@ export default function Stores() {
                 <b className="text-lg leading-snug">{s.name}</b>
                 <span className="text-sm text-muted">{[s.market, s.contact_name].filter(Boolean).join(' · ') || 'بلا عنوان'}</span>
                 {s.assignments.map((a) => <span key={a.id} className="text-sm"><b>{a.rep.name}</b> · {a.company.name} · {daysText(a.weekdays)}</span>)}
-                {(!s.assignments.length || !located(s)) && <span className="mt-1 flex flex-wrap gap-2">
-                  {!s.assignments.length && <Chip tone="no" icon={<UserRoundX />}>بلا مندوب</Chip>}
-                  {!located(s) && <Chip tone="warn" icon={<MapPinOff />}>بلا موقع</Chip>}
+                {!s.assignments.length && <span className="mt-1 flex flex-wrap gap-2">
+                  <Chip tone="no" icon={<UserRoundX />}>بلا مندوب</Chip>
                 </span>}
               </button></li>
             ))}

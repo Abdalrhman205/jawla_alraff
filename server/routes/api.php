@@ -56,6 +56,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     Route::middleware('role:supervisor|manager|general_manager')->group(function () {
         Route::get('users', [UserController::class, 'index']);
+        Route::post('users', [UserController::class, 'store']);
+        Route::put('users/{user}', [UserController::class, 'update']);
         Route::get('stores', [StoreController::class, 'index']);
         Route::get('expiring', ExpiryController::class);
     });
@@ -69,10 +71,5 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('products', [ProductController::class, 'store']);
         Route::put('products/{product}', [ProductController::class, 'update']);
         Route::post('products/{product}/image', [ProductController::class, 'image']);
-    });
-
-    Route::middleware('role:general_manager')->group(function () {
-        Route::post('users', [UserController::class, 'store']);
-        Route::put('users/{user}', [UserController::class, 'update']);
     });
 });

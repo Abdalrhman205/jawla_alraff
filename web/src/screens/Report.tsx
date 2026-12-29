@@ -1,11 +1,10 @@
-import { MapPin, MessageSquareText, Phone } from 'lucide-react'
+import { MessageSquareText, Phone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Alert, Loading, Sheet, StatusChip, TopBar } from '../components/ui'
 import { api, ApiError } from '../lib/api'
 import { getCache, setCache } from '../lib/db'
 import { dateTime, expiryState, itemCount, longDate, statusFor, waitsFor } from '../lib/format'
-import { distance, distanceText, located } from '../lib/geo'
 import type { Me, Visit } from '../lib/types'
 import { photoUrl } from '../lib/urls'
 import { Group } from './Review'
@@ -45,7 +44,6 @@ export default function Report({ me }: { me: Me }) {
   const rows = visit.items.map((i) => ({ p: i.product, c: { available: i.is_available, box: String(i.box_qty ?? ''), carton: String(i.carton_qty ?? ''), expires: i.expires_on?.slice(0, 7) ?? '', note: i.note ?? '' } }))
   const available = rows.filter((r) => r.c.available)
   const near = available.filter((r) => expiryState(r.c.expires)).sort((a, b) => a.c.expires.localeCompare(b.c.expires))
-  const far = visit.latitude != null && visit.longitude != null && located(visit.store) ? distance(visit.store, { latitude: visit.latitude, longitude: visit.longitude }) : undefined
   const comments = supervisor ? [] : visit.status_changes.filter((c) => c.note && (c.to_status === 'approved' || c.to_status === 'raised'))
   const nameOf = (p: Visit['photos'][number]) => visit.items.find((i) => i.product_id === p.product_id)?.product.name ?? 'الرف'
   return (
@@ -55,8 +53,6 @@ export default function Report({ me }: { me: Me }) {
         {management && <section className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl border border-line bg-white p-4">
           <p className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2"><b>{visit.rep.name}</b><StatusChip status={visit.status} /></span>{!supervisor && <span className="block text-sm">المشرف: {visit.supervisor.name}</span>}<span className="block text-sm text-muted">{visit.company.name} · {itemCount(rows.length)}، {available.length} متوفر، {rows.length - available.length} ناقص</span></p>
           {visit.rep.phone && <a href={`tel:${visit.rep.phone}`} className="flex min-h-11 items-center gap-2 font-bold text-link"><Phone className="size-5" />اتصل</a>}
-          {far !== undefined && <p className={`flex w-full items-center gap-2 text-sm font-bold ${far > 300 ? 'text-warn' : 'text-ok'}`}><MapPin className="size-4 shrink-0" />{far > 300 ? `أُرسل بعيدًا عن المحل: ${distanceText(far)}` : `أُرسل من المحل أو قربه (${distanceText(far)})`}</p>}
-          {far === undefined && <p className="flex w-full items-center gap-2 text-sm text-muted"><MapPin className="size-4 shrink-0" />{visit.latitude == null ? 'لم يُرفق الهاتف مكان الإرسال.' : 'أُرفق مكان الإرسال، لكن موقع المحل غير محفوظ للمقارنة.'}</p>}
           {comments.map((c) => <p key={c.id} className="flex w-full gap-2 rounded-xl bg-ground p-3 text-sm"><MessageSquareText className="mt-0.5 size-4 shrink-0 text-brand" /><span><b>{c.user.name}:</b> {c.note}</span></p>)}
         </section>}
         <section className={`rounded-2xl border border-line bg-white p-4 ${management ? 'order-last' : ''}`}>
@@ -64,7 +60,6 @@ export default function Report({ me }: { me: Me }) {
           <ol className="grid gap-3 border-s-2 border-line ps-4">
             {visit.status_changes.map((c) => <li key={c.id}><b className="block text-sm">{c.to_status === 'draft' ? 'أعاد المندوب فتحه للتعديل' : c.to_status === waitsFor[me.role] ? 'وصل إليك' : statusFor(c.to_status, me.role)}</b><span className="block text-sm text-muted">{c.user.name} · {dateTime(c.created_at)}</span>{c.note && <span className="block text-sm">{c.note}</span>}</li>)}
           </ol>
-          {!management && visit.latitude != null && visit.longitude != null && <p className="mt-3 flex items-center gap-2 text-sm text-muted"><MapPin className="size-4 shrink-0" />{located(visit.store) ? `أُرسل على بعد ${distanceText(distance(visit.store, { latitude: visit.latitude, longitude: visit.longitude }))} من المحل` : 'أُرفق مكان الإرسال بالتقرير'}</p>}
           {!management && visit.status === 'returned' && <button type="button" onClick={() => nav('/')} className="mt-3 min-h-11 font-bold text-link">صحّحه من زياراتي اليوم</button>}
         </section>
         <Group title="صلاحية قريبة أو منتهية" rows={near} />

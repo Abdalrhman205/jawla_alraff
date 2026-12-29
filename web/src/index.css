@@ -11,9 +11,11 @@
   /* 30%: white cards and ink text */
   --color-ink: #17364a;
   --color-muted: #54697a;
-  /* 10%: main action only, always under ink text */
-  --color-accent: #ff9a5a;
-  --color-accent-soft: #fff0e6;
+  /* 10%: main action only, the blue of the Nawras logo, always under white text */
+  --color-accent: #0877a6;
+  --color-accent-soft: #e0f1f9;
+  /* A small light on the blue: progress and the sign-in scene */
+  --color-spark: #ffd36b;
   --color-link: #1d5f88;
   --color-ok: #0f7b55;
   --color-ok-soft: #e8f5ef;
@@ -63,8 +65,3 @@
 @keyframes glide { from { transform: translateX(330px); } to { transform: translateX(-60px); } }
 @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(0.45); } }
 @media (prefers-reduced-motion: reduce) { .scene .scan, .scene .gap, .scene .glide { display: none; } }
-
-.map-pin { position: absolute; inset: 0 4px 8px; display: grid; place-items: center; border-radius: 50% 50% 50% 6px; rotate: -45deg; background: var(--color-accent); color: var(--color-ink); border: 3px solid #fff; box-shadow: 0 2px 6px rgb(23 54 74 / 0.4); }
-.map-pin b { rotate: 45deg; font: 800 15px var(--font-sans); }
-.map-pin.done { background: var(--color-ok); color: #fff; }
-.leaflet-container.leaflet-container { background: #dfeaf1; }
