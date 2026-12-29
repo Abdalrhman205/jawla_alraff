@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Enums\Role;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
+
+class UserController extends Controller
+{
+    public function index(Request $request)
+    {
+        return User::visibleTo($request->user())->with('manager:id,name')->orderBy('name')->get();
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate($this->rules() + ['password' => ['required', Password::min(8)]]);
+        $this->checkManager(Role::from($data['role']), $data['manager_id'] ?? null);
+
+        return User::create($data);
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $data = $request->validate($this->rules($user) + ['password' => ['sometimes', Password::min(8)]]);
+        $role = Role::from($data['role']);
+        $this->checkManager($role, $data['manager_id'] ?? null);
+
+        $suspending = $user->is_active && ! ($data['is_active'] ?? true);
+        $moving = $role !== $user->role || ($data['manager_id'] ?? null) !== $user->manager_id;
+
+        if (($role !== $user->role || $suspending) && $user->team()->where('is_active', true)->exists()) {
+            throw ValidationException::withMessages(['role' => 'انقل فريق هذا الحساب إلى مسؤول آخر أولًا.']);
+        }
+        if ($moving && $user->assignments()->whereNull('ends_on')->exists()) {
+            throw ValidationException::withMessages(['manager_id' => 'أنهِ تعيين محلات هذا المندوب قبل نقله أو تغيير دوره.']);
+        }
+        if ($user->is($request->user()) && ($role !== $user->role || ! ($data['is_active'] ?? true))) {
+            throw ValidationException::withMessages(['role' => 'لا يمكنك إيقاف حسابك أو تغيير دورك.']);
+        }
+
+        $user->update($data);
+
+        return $user;
+    }
+
+    private function rules(?User $user = null): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:60', 'alpha_dash:ascii', Rule::unique('users')->ignore($user)],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'role' => ['required', Rule::enum(Role::class)],
+            'manager_id' => ['nullable', 'integer'],
+            'is_active' => ['boolean'],
+        ];
+    }
+
+    private function checkManager(Role $role, ?int $managerId): void
+    {
+        $expected = $role->reportsTo();
+        $valid = $expected
+            ? User::whereKey($managerId)->where('role', $expected)->where('is_active', true)->exists()
+            : $managerId === null;
+
+        if (! $valid) {
+            throw ValidationException::withMessages(['manager_id' => $expected
+                ? "حساب ال{$role->label()} يجب أن يتبع حساب {$expected->label()} نشطًا."
+                : 'المدير العام لا يتبع أحدًا.']);
+        }
+    }
+}

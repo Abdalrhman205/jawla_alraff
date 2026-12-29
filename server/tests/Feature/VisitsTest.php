@@ -1,0 +1,171 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\Role;
+use App\Enums\VisitStatus;
+use App\Models\Product;
+use App\Models\User;
+use App\Models\Visit;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class VisitsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private int $p1;
+
+    private int $p2;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedTeam();
+        [$this->p1, $this->p2] = Product::where('company_id', $this->hijaz->id)->orderBy('id')->limit(2)->pluck('id')->all();
+    }
+
+    private function available(int $product, ?string $expires = null, int $qty = 5): array
+    {
+        return ['product_id' => $product, 'is_available' => true, 'box_qty' => $qty, 'expires' => $expires];
+    }
+
+    public function test_only_the_supervisor_adds_stores_and_only_the_assigned_rep_sees_them(): void
+    {
+        $this->as($this->rep)->postJson('/api/stores', ['name' => 'محل'])->assertForbidden();
+        $id = $this->as($this->supervisor)->postJson('/api/stores', ['name' => 'مماش'])->assertCreated()->json('id');
+        $this->as($this->rep)->getJson('/api/schedule')->assertJsonCount(1);
+
+        $assign = ['rep_id' => $this->rep->id, 'company_id' => $this->hijaz->id, 'weekdays' => [0, 6], 'monthly_target' => 8];
+        $this->as($this->supervisor)->postJson("/api/stores/$id/assignments", $assign)->assertCreated();
+        $this->as($this->rep)->getJson('/api/schedule')->assertJsonCount(2);
+
+        $outsider = User::factory()->create(['manager_id' => User::factory()->create(['role' => Role::Supervisor, 'manager_id' => $this->manager->id])->id]);
+        $this->as($this->supervisor)->postJson("/api/stores/$id/assignments", ['rep_id' => $outsider->id] + $assign)->assertJsonValidationErrors('rep_id');
+        $this->as($outsider)->getJson('/api/schedule')->assertJsonCount(0);
+    }
+
+    public function test_reassigning_a_store_moves_it_and_keeps_the_old_assignment(): void
+    {
+        $second = User::factory()->create(['manager_id' => $this->supervisor->id]);
+        $this->as($this->supervisor)->postJson("/api/stores/{$this->store->id}/assignments", ['rep_id' => $second->id, 'company_id' => $this->hijaz->id, 'weekdays' => [1], 'monthly_target' => 2])->assertCreated();
+        $this->as($this->rep)->getJson('/api/schedule')->assertJsonCount(0);
+        $this->as($second)->getJson('/api/schedule')->assertJsonCount(1);
+        $this->assertSame(2, $this->store->assignments()->count());
+    }
+
+    public function test_report_travels_from_rep_to_general_manager_and_each_step_is_recorded(): void
+    {
+        $id = $this->draft([$this->available($this->p1)]);
+        $this->as($this->supervisor)->getJson("/api/visits/$id")->assertNotFound();
+
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk()->assertJsonPath('status', 'submitted');
+        $this->as($this->supervisor)->getJson('/api/me')->assertJsonPath('unread_notifications', 1);
+        $this->as($this->manager)->getJson("/api/visits/$id")->assertNotFound();
+        $this->as($this->manager)->postJson("/api/visits/$id/raise")->assertNotFound();
+
+        $this->as($this->supervisor)->postJson("/api/visits/$id/approve", ['note' => 'جيد'])->assertOk();
+        $this->as($this->manager)->postJson("/api/visits/$id/raise")->assertOk();
+        $this->as($this->gm)->getJson('/api/me')->assertJsonPath('unread_notifications', 1);
+        $this->as($this->gm)->postJson("/api/visits/$id/seen")->assertOk()->assertJsonPath('status', 'seen')->assertJsonCount(4, 'status_changes');
+    }
+
+    public function test_sent_report_is_locked_until_returned_with_a_reason(): void
+    {
+        $id = $this->draft([$this->available($this->p1)]);
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk();
+        $body = ['store_id' => $this->store->id, 'company_id' => $this->hijaz->id, 'visited_on' => today()->toDateString(), 'items' => []];
+        $this->as($this->rep)->putJson("/api/visits/$id", $body)->assertConflict();
+
+        $this->as($this->supervisor)->postJson("/api/visits/$id/return")->assertJsonValidationErrors('note');
+        $this->as($this->supervisor)->postJson("/api/visits/$id/return", ['note' => 'صحّح التاريخ'])->assertOk();
+        $this->draft([$this->available($this->p2)], id: $id);
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk()->assertJsonCount(1, 'items')->assertJsonPath('items.0.product_id', $this->p2);
+    }
+
+    public function test_repeating_a_request_after_a_lost_connection_changes_nothing(): void
+    {
+        $id = $this->draft([$this->available($this->p1)]);
+        $this->draft([$this->available($this->p1)], id: $id);
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk();
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk()->assertJsonCount(1, 'status_changes');
+        $this->assertSame(1, Visit::count());
+        $this->assertSame(1, $this->supervisor->notifications()->count());
+    }
+
+    public function test_several_visits_a_day_are_allowed_and_only_sent_ones_count(): void
+    {
+        $first = $this->draft([$this->available($this->p1)]);
+        $this->draft([$this->available($this->p1)]);
+        $this->as($this->rep)->getJson('/api/schedule')->assertJsonPath('0.sent_this_month', 0)->assertJsonCount(2, '0.today');
+        $this->as($this->rep)->postJson("/api/visits/$first/submit")->assertOk();
+        $this->as($this->rep)->getJson('/api/schedule')->assertJsonPath('0.sent_this_month', 1)->assertJsonPath('0.monthly_target', 4);
+    }
+
+    public function test_bad_drafts_are_refused(): void
+    {
+        $id = str()->uuid();
+        $body = ['store_id' => $this->store->id, 'company_id' => $this->hijaz->id, 'visited_on' => today()->toDateString()];
+        $foreign = Product::where('company_id', '!=', $this->hijaz->id)->value('id');
+        $this->as($this->rep)->putJson("/api/visits/$id", $body + ['items' => [$this->available($foreign)]])->assertJsonValidationErrors('items');
+        $unassigned = $this->storeFor($this->supervisor, User::factory()->create(['manager_id' => $this->supervisor->id]));
+        $this->as($this->rep)->putJson("/api/visits/$id", ['store_id' => $unassigned->id, 'items' => []] + $body)->assertForbidden();
+
+        $empty = $this->draft([]);
+        $this->as($this->rep)->postJson("/api/visits/$empty/submit")->assertUnprocessable();
+        $this->assertSame(VisitStatus::Draft, Visit::find($empty)->status);
+
+        $missing = $this->draft([['product_id' => $this->p1, 'is_available' => false, 'box_qty' => 9, 'expires' => '2027-01', 'note' => 'طلبية']]);
+        $item = Visit::find($missing)->items()->first();
+        $this->assertNull($item->box_qty);
+        $this->assertNull($item->expires_on);
+        $this->assertSame('طلبية', $item->note);
+    }
+
+    public function test_another_rep_or_supervisor_cannot_reach_a_visit(): void
+    {
+        $id = $this->draft([$this->available($this->p1)]);
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk();
+        $otherSup = User::factory()->create(['role' => Role::Supervisor, 'manager_id' => $this->manager->id]);
+        $otherRep = User::factory()->create(['manager_id' => $otherSup->id]);
+        $this->as($otherRep)->getJson("/api/visits/$id")->assertNotFound();
+        $this->as($otherSup)->getJson("/api/visits/$id")->assertNotFound();
+        $this->as($otherSup)->postJson("/api/visits/$id/approve")->assertNotFound();
+        $this->as($otherSup)->putJson("/api/stores/{$this->store->id}", ['name' => 'x'])->assertNotFound();
+        $this->as($this->gm)->postJson("/api/visits/$id/approve")->assertForbidden();
+    }
+
+    public function test_photos_are_private_and_not_duplicated(): void
+    {
+        Storage::fake('local');
+        $id = $this->draft([$this->available($this->p1)]);
+        $photo = ['id' => (string) str()->uuid(), 'product_id' => $this->p1, 'photo' => UploadedFile::fake()->image('shelf.jpg')];
+        $this->as($this->rep)->postJson("/api/visits/$id/photos", $photo)->assertCreated()->assertJsonMissingPath('path');
+        $this->as($this->rep)->postJson("/api/visits/$id/photos", $photo)->assertOk();
+        $this->assertCount(1, Storage::disk('local')->allFiles());
+        $this->as($this->rep)->postJson("/api/visits/$id/photos", ['id' => (string) str()->uuid(), 'photo' => UploadedFile::fake()->create('x.php', 1)])->assertUnprocessable();
+
+        $this->as($this->supervisor)->get("/api/photos/{$photo['id']}")->assertNotFound();
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk();
+        $this->as($this->supervisor)->get("/api/photos/{$photo['id']}")->assertOk();
+        $this->as($this->rep)->deleteJson("/api/photos/{$photo['id']}")->assertConflict();
+    }
+
+    public function test_near_expiry_list_is_sorted_and_uses_the_latest_count(): void
+    {
+        $month = fn (int $n) => today()->startOfMonth()->addMonths($n)->format('Y-m');
+        $old = $this->draft([$this->available($this->p1, $month(1)), $this->available($this->p2, $month(-1))], ['visited_on' => today()->subDay()->toDateString()]);
+        $this->as($this->supervisor)->getJson('/api/expiring')->assertJsonCount(0);
+        $this->as($this->rep)->postJson("/api/visits/$old/submit")->assertOk();
+        $this->as($this->supervisor)->getJson('/api/expiring')->assertJsonCount(2)
+            ->assertJsonPath('0.product.id', $this->p2)->assertJsonPath('0.is_expired', true)->assertJsonPath('1.is_expired', false);
+
+        // The shelf was restocked with a later date, so the item leaves the list.
+        $new = $this->draft([$this->available($this->p1, $month(9))]);
+        $this->as($this->rep)->postJson("/api/visits/$new/submit")->assertOk();
+        $this->as($this->supervisor)->getJson('/api/expiring')->assertJsonCount(1)->assertJsonPath('0.product.id', $this->p2);
+        $this->as($this->rep)->getJson('/api/expiring')->assertForbidden();
+    }
+}

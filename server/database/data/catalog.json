@@ -1,0 +1,1192 @@
+[
+ {
+  "code": "HJ",
+  "name": "شركة الحجاز",
+  "categories": [
+   {
+    "name": "البسكويت والكراكرز",
+    "products": [
+     {
+      "code": "HJ-0001",
+      "name": "بسكويت ROCKY CRACKER",
+      "packing": "35 جرام (32×1ك)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0002",
+      "name": "بسكويت روكي أعواد مالحة",
+      "packing": "50 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0003",
+      "name": "بسكويت روكي بريتزل",
+      "packing": "100 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0004",
+      "name": "بسكويت روكي كراكر",
+      "packing": "200 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0005",
+      "name": "بسكويت روكي",
+      "packing": "250 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0006",
+      "name": "بسكويت روكي أعواد مالحة",
+      "packing": "250 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0007",
+      "name": "بسكويت جمانه دايجستف",
+      "packing": "150 جرام (1×30)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0008",
+      "name": "بسكويت جمانه",
+      "packing": "190 جرام (1×15)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0009",
+      "name": "بسكويت جمانه خالي من السكر",
+      "packing": "6 باكو × 24 قطعة",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0010",
+      "name": "ريجالو بسكويت",
+      "packing": "40 جرام (1×6×24)",
+      "image": "p2622.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "HJ-0011",
+      "name": "ريجالو بسكويت",
+      "packing": "70 جرام (1×24)",
+      "image": "p2622.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "HJ-0012",
+      "name": "كول بسكويت",
+      "packing": "55 جرام (6×24)",
+      "image": "p2597.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0013",
+      "name": "كول بسكويت",
+      "packing": "80 جرام (1×24)",
+      "image": "p2599.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0014",
+      "name": "كول كوكيز",
+      "packing": "150 جرام × 12 قطعة",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0015",
+      "name": "كول بسكويت عائلي",
+      "packing": "370 جرام (1×12)",
+      "image": "p2595.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0016",
+      "name": "كول راوند",
+      "packing": "1×20",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0017",
+      "name": "كول 4 وينر",
+      "packing": "1×30",
+      "image": "p2591.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0018",
+      "name": "كول 9 وينر عائلي",
+      "packing": "1×20",
+      "image": "p2593.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0019",
+      "name": "ماكسن كاكاو بسكويت",
+      "packing": "38 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0020",
+      "name": "ماكسن كوكيز",
+      "packing": "43 جرام (6×24)",
+      "image": "p2583.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0021",
+      "name": "ماكسن بسكويت",
+      "packing": "76 جرام (1×24)",
+      "image": "p2589.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "HJ-0022",
+      "name": "ماكسن لكاري",
+      "packing": "156 جرام (1×24)",
+      "image": "p2646.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "HJ-0023",
+      "name": "ماكسن بسكويت",
+      "packing": "380 جرام (1×12)",
+      "image": "p2579.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0024",
+      "name": "ماكسن بسكويت XL",
+      "packing": "400 جرام (1×15)",
+      "image": "p2568.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0025",
+      "name": "ماكسن بسكويت كوكيز عائلي",
+      "packing": "1×20",
+      "image": "p2644.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0026",
+      "name": "بسكويت قاليت",
+      "packing": "1×20",
+      "image": "p2570.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "HJ-0027",
+      "name": "ماكسن قاليت",
+      "packing": "1×24",
+      "image": "p2572.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0028",
+      "name": "ماكسن قاليت مغطى بالشوكليت",
+      "packing": "1ص × 20ق",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0029",
+      "name": "بسكويت زبدة طبيعي فينسيني",
+      "packing": "200 جرام",
+      "image": null,
+      "image_needs_review": false
+     }
+    ]
+   },
+   {
+    "name": "الويفر والكيك",
+    "products": [
+     {
+      "code": "HJ-0030",
+      "name": "ماكس ويفر",
+      "packing": "1×30",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0031",
+      "name": "ماكسن ويفر عائلي",
+      "packing": "1×24",
+      "image": "p2587.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0032",
+      "name": "شوكو ماكس ويفر مغطى بالشوكولاتة",
+      "packing": "1ص × 6ب × 24ق",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0033",
+      "name": "ماكسن كيك عائلي",
+      "packing": "1×15",
+      "image": "p2566.jpg",
+      "image_needs_review": false
+     }
+    ]
+   },
+   {
+    "name": "الشوكولاتة والبارات",
+    "products": [
+     {
+      "code": "HJ-0034",
+      "name": "مومنت بار جوز الهند",
+      "packing": "35 جرام (6×24)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0035",
+      "name": "كول ماكسي بريك",
+      "packing": "40 جرام (1×6×25)",
+      "image": "p2639.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0036",
+      "name": "كول ماكسي بريك بالفستق",
+      "packing": "40 جرام (1×6×25)",
+      "image": "p2639.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0037",
+      "name": "كول بريك",
+      "packing": "6×24",
+      "image": "p2642.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0038",
+      "name": "شيكولاته هابي كلاسيك",
+      "packing": "42 جرام (6×30)",
+      "image": "p2616.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "HJ-0039",
+      "name": "هابي بار",
+      "packing": "6×30",
+      "image": "p2618.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0040",
+      "name": "ماكسن لوميجا 4 مغطى بالشوكلت",
+      "packing": "56 جرام (1×30)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0041",
+      "name": "ماكسن لوميجا عائلي",
+      "packing": "1×20",
+      "image": "p2564.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0042",
+      "name": "ماكسن تابلت",
+      "packing": "87 جرام (1ص × 36ق)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0043",
+      "name": "ماكسن كواثرو",
+      "packing": "65 جرام (1×50)",
+      "image": "p2548.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0044",
+      "name": "مومنت بندق حبة كاملة",
+      "packing": "1×12",
+      "image": "p2606.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0045",
+      "name": "مومنت نكهات",
+      "packing": "1×17",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0046",
+      "name": "مومنت اسطنبول",
+      "packing": "1ص × 3ب × 12ق",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0047",
+      "name": "مومنت كاريبي بجوز الهند",
+      "packing": "1ص × 3ب × 12ق",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0048",
+      "name": "مومنت الجزائرية بالليمون واللوز",
+      "packing": "1ص × 3ب × 12ق",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0049",
+      "name": "مومنت الجزائر بالليمون واللوز",
+      "packing": "1ص × 6ب × 24ق",
+      "image": null,
+      "image_needs_review": false
+     }
+    ]
+   },
+   {
+    "name": "العلك والحلويات",
+    "products": [
+     {
+      "code": "HJ-0050",
+      "name": "علكة وان دي ميني ستيك",
+      "packing": "2.2 جرام (5×24×24)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0051",
+      "name": "علك 1Day نعناع",
+      "packing": "12 باكو × 6 قطع",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0052",
+      "name": "علك نكست نعناع",
+      "packing": "باكو × 6 ق 12",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0053",
+      "name": "حلوى حبوب نكست",
+      "packing": "6×12",
+      "image": null,
+      "image_needs_review": false
+     }
+    ]
+   },
+   {
+    "name": "الحلاوة الشامية",
+    "products": [
+     {
+      "code": "HJ-0054",
+      "name": "حلوى شامية طبيعية",
+      "packing": "90 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0055",
+      "name": "حلوى شامية طبيعية",
+      "packing": "200 جرام (1ص × 24 علبة)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0056",
+      "name": "حلوى شامية طبيعية",
+      "packing": "350 جرام (1ص × 12 علبة)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0057",
+      "name": "حلوى شامية باللوز",
+      "packing": "200 جرام (1ص × 24 علبة)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0058",
+      "name": "حلوى شامية باللوز",
+      "packing": "350 جرام (1ص × 12 علبة)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0059",
+      "name": "حلوى شامية بالفستق",
+      "packing": "200 جرام (1ص × 24 علبة)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0060",
+      "name": "حلوى شامية بالفستق",
+      "packing": "350 جرام (1ص × 12 علبة)",
+      "image": null,
+      "image_needs_review": false
+     }
+    ]
+   },
+   {
+    "name": "المكرونة",
+    "products": [
+     {
+      "code": "HJ-0061",
+      "name": "مكرونة ليجوري الإيطالية",
+      "packing": "500 جرام (X16)",
+      "image": "p2661.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0062",
+      "name": "مكرونة ليجوري سباقيتي الإيطالية",
+      "packing": "500 جرام (X20)",
+      "image": "p2659.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0063",
+      "name": "مكرونة ليجوري سبشيال",
+      "packing": "500 جرام (X12)",
+      "image": "p2663.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "HJ-0064",
+      "name": "مكرونة ليجوري دايت",
+      "packing": "500 جرام (X8)",
+      "image": "p2650.jpg",
+      "image_needs_review": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "code": "NW",
+  "name": "مجموعة النورس",
+  "categories": [
+   {
+    "name": "شوكولاتة الهدايا (اليت)",
+    "products": [
+     {
+      "code": "NW-0001",
+      "name": "اليت هدايا 90 جرام",
+      "packing": "1*10",
+      "image": "p3054.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0002",
+      "name": "اليت هدايا 95 جرام",
+      "packing": "1*24",
+      "image": "p3054.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0003",
+      "name": "اليت هدايا كوليكشن",
+      "packing": "112 جرام (1ص * 12 باكو)",
+      "image": "p3058.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0004",
+      "name": "هدايا اليت لاف",
+      "packing": "(10*1) 120 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0005",
+      "name": "هدايا اليت برستيج",
+      "packing": "(10*1) 156 جرام",
+      "image": "p3201.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0006",
+      "name": "اليت قلوب",
+      "packing": "(6*1) 160 جرام",
+      "image": "p3031.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0007",
+      "name": "اليت هدايا Golden Quartet",
+      "packing": "(10*1) 160 جرام",
+      "image": "p3033.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0008",
+      "name": "اليت هدايا شنطة",
+      "packing": "(10*1) 160 جرام",
+      "image": "p3035.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0009",
+      "name": "هدايا اليت",
+      "packing": "(10*1) 162 جرام",
+      "image": "p3196.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0010",
+      "name": "اليت هدايا شنطة",
+      "packing": "(10*1) 164 جرام",
+      "image": "p3035.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0011",
+      "name": "اليت هدايا ترافيل",
+      "packing": "(12*1) 166 جرام",
+      "image": "p3037.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0012",
+      "name": "هدايا اليت ألوان",
+      "packing": "(10*1) 166 جرام",
+      "image": "p3198.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0013",
+      "name": "اليت هدايا دبي بالفستق",
+      "packing": "(10*1) 168 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0014",
+      "name": "اليت هدايا لاف بينك",
+      "packing": "(10*1) 168 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0015",
+      "name": "هدايا اليت برستيج",
+      "packing": "(10*1) 168 جرام",
+      "image": "p3201.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0016",
+      "name": "اليت هدايا",
+      "packing": "(10*1) 170 جرام",
+      "image": "p3040.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0017",
+      "name": "اليت هدايا",
+      "packing": "(12*1) 174 جرام",
+      "image": "p3045.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0018",
+      "name": "هدايا اليت برستيج",
+      "packing": "(10*1) 178 جرام",
+      "image": "p3203.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0019",
+      "name": "اليت هدايا",
+      "packing": "(10*1) 200 جرام",
+      "image": "p3043.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0020",
+      "name": "اليت هدايا لقصري",
+      "packing": "(10*1) 204 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0021",
+      "name": "اليت هدايا برستيج",
+      "packing": "(10*1) 204 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0022",
+      "name": "اليت هدايا",
+      "packing": "(12*1) 210 جرام",
+      "image": "p3045.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0023",
+      "name": "اليت هدايا",
+      "packing": "(12*1) 216 جرام",
+      "image": "p3045.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0024",
+      "name": "اليت هدايا شنطة",
+      "packing": "(10*1) 228 جرام",
+      "image": "p3035.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0025",
+      "name": "اليت هدايا ترافل",
+      "packing": "(10*1) 230 جرام",
+      "image": "p3056.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0026",
+      "name": "اليت هدايا",
+      "packing": "(10*1) 244 جرام",
+      "image": "p3047.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0027",
+      "name": "اليت هدايا",
+      "packing": "(10*1) 248 جرام",
+      "image": "p3054.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0028",
+      "name": "اليت هدايا ترافل",
+      "packing": "(10*1) 252 جرام",
+      "image": "p3056.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0029",
+      "name": "اليت هدايا",
+      "packing": "(10*1) 256 جرام",
+      "image": "p3049.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0030",
+      "name": "اليت هدايا",
+      "packing": "(10*1) 260 جرام",
+      "image": "p3054.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0031",
+      "name": "اليت هدايا",
+      "packing": "(10*1) 262 جرام",
+      "image": "p3051.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0032",
+      "name": "اليت ترافل",
+      "packing": "(10*1) 264 جرام",
+      "image": "p2683.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0033",
+      "name": "اليت هدايا كولكشن",
+      "packing": "(10*1) 267 جرام",
+      "image": null,
+      "image_needs_review": false
+     }
+    ]
+   },
+   {
+    "name": "الشوكولاتة العادية والبارات",
+    "products": [
+     {
+      "code": "NW-0034",
+      "name": "اليت دبي نكهات",
+      "packing": "(6*24) 30 جرام",
+      "image": "p2685.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0035",
+      "name": "اليت دبي نكهات",
+      "packing": "(12*12) 90 جرام",
+      "image": "p2689.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0036",
+      "name": "اليت Choco chicky بكريمة الفانيليا",
+      "packing": "50 جرام (1ص*6ب*12ق)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0037",
+      "name": "اليت تابلت",
+      "packing": "60 جرام (12 باكو * 6ق)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0038",
+      "name": "اليت ألوان",
+      "packing": "5*1",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0039",
+      "name": "اليت فولونتا مشكلة",
+      "packing": "5*1",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0040",
+      "name": "طياش كراش بار",
+      "packing": "(6*24) 40 جرام",
+      "image": "p3135.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0041",
+      "name": "طياش شكلاطة دالي",
+      "packing": "24*12",
+      "image": "p3133.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0042",
+      "name": "شيكولاتة مربعات قوبلانة بولندية",
+      "packing": "60*4*1",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0043",
+      "name": "شوكليت سوكادو",
+      "packing": "400 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0044",
+      "name": "شوكليت سوكادو",
+      "packing": "800 جرام",
+      "image": "p3086.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0045",
+      "name": "شوكولاتة فال دور الإيطالية",
+      "packing": "(1*10) 400 جرام",
+      "image": "p3088.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0046",
+      "name": "شوكولاتة فال دور الإيطالية",
+      "packing": "(1*6) 800 جرام",
+      "image": "p3088.jpg",
+      "image_needs_review": false
+     }
+    ]
+   },
+   {
+    "name": "البسكويت والرقائق",
+    "products": [
+     {
+      "code": "NW-0047",
+      "name": "بسكويت جزيكي",
+      "packing": "(1*35) 30 جرام",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0048",
+      "name": "بسكويت جزيكي بولندي",
+      "packing": "20*1",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0049",
+      "name": "رقائق الزبدة",
+      "packing": "1.6 ك (1ص * 6 كيس)",
+      "image": null,
+      "image_needs_review": false
+     }
+    ]
+   },
+   {
+    "name": "الحلوى والجيلي",
+    "products": [
+     {
+      "code": "NW-0050",
+      "name": "سويت باك ستاند",
+      "packing": "(6*12) 30 جرام",
+      "image": "p3066.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0051",
+      "name": "سويت باك ستاند",
+      "packing": "(6*8) 60 جرام",
+      "image": "p3074.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0052",
+      "name": "طياش جيلي نكهات",
+      "packing": "(8*24) 30 جرام",
+      "image": "p3108.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0053",
+      "name": "طياش جيلي نكهات شريط",
+      "packing": "72*6",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0054",
+      "name": "طياش جيلي داملا",
+      "packing": "(6*12) 80 جرام",
+      "image": "p3102.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0055",
+      "name": "طياش جيلي داملا",
+      "packing": "(1*12) 160 جرام",
+      "image": "p3102.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0056",
+      "name": "طياش جيلي داملا كيس",
+      "packing": "(1*12) 1 كيلو",
+      "image": "p3100.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0057",
+      "name": "طياش جيلي حافظة",
+      "packing": "(1*12) 1 كيلو",
+      "image": "p3097.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0058",
+      "name": "طياش حلوى",
+      "packing": "(1*24) 90 جرام",
+      "image": "p3127.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0059",
+      "name": "طياش حلوى كيس",
+      "packing": "(1*24) 170 & 200 جرام",
+      "image": "p3125.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0060",
+      "name": "طياش حلوى مشكلة (كود 7501&5539)",
+      "packing": "(1*12) 325 & 350 جرام",
+      "image": "p3116.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0061",
+      "name": "طياش حلوى كيس",
+      "packing": "(1*8) 1 كيلو",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0062",
+      "name": "حلوى بومبو",
+      "packing": "1*32*40",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0063",
+      "name": "كوكوز هافانا",
+      "packing": "(12*24) 11 جرام",
+      "image": "p3181.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0064",
+      "name": "كوكوز هافانا",
+      "packing": "(6*24) 40 جرام",
+      "image": "p3183.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0065",
+      "name": "كونفيتي هافانا حافظة",
+      "packing": "2 ك (1ص * 6 باكو)",
+      "image": "p3185.jpg",
+      "image_needs_review": false
+     }
+    ]
+   },
+   {
+    "name": "العلك واللبان",
+    "products": [
+     {
+      "code": "NW-0066",
+      "name": "لبان 2 حبة ميسكة طبيعية",
+      "packing": "باكو 1*12",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0067",
+      "name": "علك 4 حبات متنوع",
+      "packing": "1ص * 40 باكو * 50 ق",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0068",
+      "name": "علك 5 شرائح نوفا متنوعة",
+      "packing": "12*20",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0069",
+      "name": "علك باطوق 8 حبات نوفا متنوع",
+      "packing": "12*10",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0070",
+      "name": "علك نوفا باوش متنوع",
+      "packing": "1ص * 8 باكو * 10 ق",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0071",
+      "name": "علكة 5 شرائح باطوق متنوعة",
+      "packing": "باكو 50 * 1",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0072",
+      "name": "علكة بينقو",
+      "packing": "1*40*50",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0073",
+      "name": "علكة ماجيك",
+      "packing": "1*12*40",
+      "image": null,
+      "image_needs_review": false
+     }
+    ]
+   },
+   {
+    "name": "القهوة والمشروبات الساخنة",
+    "products": [
+     {
+      "code": "NW-0074",
+      "name": "قهوة كراون جولد",
+      "packing": "2 جرام (8 باكو * 50 ق)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0075",
+      "name": "كافيه كراون 2*1",
+      "packing": "11 جرام (24 باكو * 10 ق)",
+      "image": "p2701.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0076",
+      "name": "كافيه كراون 2*1",
+      "packing": "11 جرام (8 باكو * 24 ق)",
+      "image": "p2701.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0077",
+      "name": "كافيه كراون كابتشينو إيطالي بدون سكر",
+      "packing": "12.5 جرام (12 باكو * 20 ق)",
+      "image": "p3170.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0078",
+      "name": "كافيه كراون كابتشينو إيطالي بدون سكر",
+      "packing": "12.5 جرام (24 باكو * 10 ق)",
+      "image": "p3170.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0079",
+      "name": "قهوة كراون 3 في 1 - أكشن",
+      "packing": "17 جرام (8 باكو * 24 ق)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0080",
+      "name": "كافيه كراون لاتيه",
+      "packing": "17 جرام (12 باكو * 24 ق)",
+      "image": "p2701.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0081",
+      "name": "كافيه كراون موكا",
+      "packing": "17 جرام (8 باكو * 24 ق)",
+      "image": "p2701.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0082",
+      "name": "كافيه كراون وايت شوكلت موكا",
+      "packing": "17 جرام (8 باكو * 24 ق)",
+      "image": "p2701.jpg",
+      "image_needs_review": true
+     },
+     {
+      "code": "NW-0083",
+      "name": "كافيه كراون بالرغوة المركزة",
+      "packing": "17.5 جرام (8 باكو * 24 ق)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0084",
+      "name": "قهوة كراون 3 في 1 بنكهة البندق",
+      "packing": "18 جرام (24 باكو * 10 ق)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0085",
+      "name": "كافيه كراون هوت شوكلت",
+      "packing": "18.5 جرام (8 باكو * 24 ق)",
+      "image": "p3176.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0086",
+      "name": "كافيه كراون هوت شوكليت",
+      "packing": "18.5 جرام (24 باكو * 10 ق)",
+      "image": "p3176.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0087",
+      "name": "كافيه كراون لاتيه",
+      "packing": "20 جرام (12 باكو * 20 ق)",
+      "image": "p2701.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0088",
+      "name": "كافيه كراون كابتشينو إيطالي",
+      "packing": "25 جرام (12 كيس * 20 ق)",
+      "image": "p3167.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0089",
+      "name": "كافيه كراون كابتشينو إيطالي (مع كوب)",
+      "packing": "25 جرام (12 كيس * 20 ق)",
+      "image": "p3167.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0090",
+      "name": "كافيه كراون كابتشينو إيطالي",
+      "packing": "25 جرام (24 كيس * 10 ق)",
+      "image": "p3167.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0091",
+      "name": "قهوة كراون نسكافيه كلاسيك",
+      "packing": "100 جرام (6 علبة زجاج)",
+      "image": null,
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0092",
+      "name": "قهوة كراون نسكافيه جولد",
+      "packing": "100 جرام (6 علبة زجاج)",
+      "image": null,
+      "image_needs_review": false
+     }
+    ]
+   },
+   {
+    "name": "خامات الحلويات والمصانع",
+    "products": [
+     {
+      "code": "NW-0093",
+      "name": "أقراص شوكليت 5 كيلو",
+      "packing": "1ص * 2 كيس",
+      "image": "p3010.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0094",
+      "name": "أقراص شوكليت كمباوند",
+      "packing": "بالوزن / كرتون",
+      "image": "p3010.jpg",
+      "image_needs_review": false
+     },
+     {
+      "code": "NW-0095",
+      "name": "حشوات كريمة",
+      "packing": "بالوزن / كرتون",
+      "image": null,
+      "image_needs_review": false
+     }
+    ]
+   }
+  ]
+ }
+]
