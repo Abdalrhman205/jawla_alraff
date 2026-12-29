@@ -1,4 +1,4 @@
-import type { Count, Status } from './types'
+import type { Count, Role, Status } from './types'
 
 /** Local calendar date as YYYY-MM-DD. */
 export const today = () => {
@@ -44,6 +44,21 @@ export const quantity = (box: number | null | '' | string, carton: number | null
 export const itemCount = (n: number) => (n === 1 ? 'صنف واحد' : n === 2 ? 'صنفان' : n % 100 >= 3 && n % 100 <= 10 ? `${n} أصناف` : n % 100 > 10 ? `${n} صنفًا` : `${n} صنف`)
 
 export const storeCount = (n: number) => (n === 1 ? 'محل واحد' : n === 2 ? 'محلان' : n <= 10 ? `${n} محلات` : `${n} محلًا`)
+
+export const reportCount = (n: number) => (n === 1 ? 'تقرير واحد' : n === 2 ? 'تقريران' : n % 100 >= 3 && n % 100 <= 10 ? `${n} تقارير` : `${n} تقريرًا`)
+export const clock = (iso: string) => new Date(iso).toLocaleTimeString('ar-LY-u-nu-latn', { hour: 'numeric', minute: '2-digit' })
+
+/** The same step reads differently for the person who has to act on it. */
+export const statusFor = (status: Status, role: Role): string =>
+  role === 'supervisor' ? ({ submitted: 'بانتظار مراجعتك', returned: 'أُرجع للمندوب' } as Partial<Record<Status, string>>)[status] ?? statusText[status] : statusText[status]
+
+/** One store per line: name, market, phone, split by | or by the tab that Excel puts between columns. */
+export const parseStores = (text: string) => text.split('\n').map((l) => l.split(/[|\t]/).map((x) => x.trim())).filter((c) => c[0]).map(([name, market, phone]) => ({ name: name!, market: market || null, phone: phone || null }))
+
+export const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+/** The working week starts on Saturday. */
+export const weekOrder = [6, 0, 1, 2, 3, 4, 5]
+export const daysText = (days: number[]) => (days.length === 7 ? 'كل يوم' : days.length === 6 && !days.includes(5) ? 'السبت إلى الخميس' : weekOrder.filter((d) => days.includes(d)).map((d) => dayNames[d]).join('، '))
 
 export const statusText: Record<Status, string> = {
   draft: 'مسودة', submitted: 'أُرسل إلى المشرف', returned: 'مُرجع إليك', approved: 'عند المدير', raised: 'عند المدير العام', seen: 'اطّلع عليه المدير العام',

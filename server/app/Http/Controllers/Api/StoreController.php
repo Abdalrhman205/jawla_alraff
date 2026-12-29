@@ -7,7 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\Store;
 use App\Models\User;
+use App\Notifications\StoresAssigned;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -50,25 +52,65 @@ class StoreController extends Controller
         });
     }
 
-    /** Assigns the store to a rep for one company. An earlier assignment is closed, not deleted, so its history stays. */
+    /** Assigns the store to a rep for one company. Moving it to another rep closes the earlier assignment, so its history stays. */
     public function assign(Request $request, Store $store)
     {
         $this->authorizeStore($request, $store);
-        $data = $request->validate([
-            'rep_id' => ['required', Rule::in(User::role(Role::Rep)->where('manager_id', $request->user()->id)->where('is_active', true)->pluck('id'))],
-            'company_id' => ['required', 'exists:companies,id'],
-            // 0 = Sunday … 6 = Saturday
-            'weekdays' => ['required', 'array', 'min:1'],
-            'weekdays.*' => ['integer', 'between:0,6', 'distinct'],
-            'monthly_target' => ['required', 'integer', 'between:1,60'],
-        ]);
+        $data = $request->validate($this->assignmentRules($request));
 
-        return DB::transaction(function () use ($store, $data) {
+        [$assignment, $isNew] = DB::transaction(function () use ($store, $data) {
             Store::lockForUpdate()->findOrFail($store->id);
-            $store->assignments()->where('company_id', $data['company_id'])->whereNull('ends_on')->update(['ends_on' => today()]);
+            $current = $store->assignments()->where('company_id', $data['company_id'])->whereNull('ends_on')->first();
+            if ($current?->rep_id === (int) $data['rep_id']) {
+                $current->update($data);
 
-            return $store->assignments()->create($data + ['starts_on' => today()]);
+                return [$current, false];
+            }
+            $current?->update(['ends_on' => today()]);
+
+            return [$store->assignments()->create($data + ['starts_on' => today()]), true];
         });
+        if ($isNew) {
+            $assignment->rep->notify(new StoresAssigned($request->user(), [$store->name]));
+        }
+
+        return $assignment->unsetRelation('rep');
+    }
+
+    /** Adds a list of stores to one rep. All or nothing, and a store the supervisor already has is left as it is. */
+    public function bulk(Request $request)
+    {
+        $supervisor = $request->user();
+        $data = $request->validate($this->assignmentRules($request) + [
+            'stores' => ['required', 'array', 'min:1', 'max:200'],
+            'stores.*.name' => ['required', 'string', 'max:255'],
+            'stores.*.market' => ['nullable', 'string', 'max:255'],
+            'stores.*.phone' => ['nullable', 'string', 'max:30'],
+        ]);
+        $assignment = Arr::except($data, 'stores') + ['starts_on' => today()];
+
+        [$added, $skipped] = DB::transaction(function () use ($data, $assignment, $supervisor) {
+            $same = fn (array $row) => trim($row['name']).'|'.trim($row['market'] ?? '');
+            $known = Store::where('supervisor_id', $supervisor->id)->get(['name', 'market'])->map(fn ($s) => $same($s->toArray()))->flip();
+            $added = $skipped = [];
+            foreach ($data['stores'] as $row) {
+                if ($known->has($same($row))) {
+                    $skipped[] = $row['name'];
+
+                    continue;
+                }
+                $known[$same($row)] = true;
+                Store::create($row + ['supervisor_id' => $supervisor->id])->assignments()->create($assignment);
+                $added[] = $row['name'];
+            }
+
+            return [$added, $skipped];
+        });
+        if ($added) {
+            User::findOrFail($data['rep_id'])->notify(new StoresAssigned($supervisor, $added));
+        }
+
+        return ['added' => $added, 'skipped' => $skipped];
     }
 
     public function unassign(Request $request, Assignment $assignment)
@@ -79,6 +121,18 @@ class StoreController extends Controller
         }
 
         return $assignment;
+    }
+
+    private function assignmentRules(Request $request): array
+    {
+        return [
+            'rep_id' => ['required', Rule::in(User::role(Role::Rep)->where('manager_id', $request->user()->id)->where('is_active', true)->pluck('id'))],
+            'company_id' => ['required', 'exists:companies,id'],
+            // 0 = Sunday … 6 = Saturday
+            'weekdays' => ['required', 'array', 'min:1'],
+            'weekdays.*' => ['integer', 'between:0,6', 'distinct'],
+            'monthly_target' => ['required', 'integer', 'between:1,60'],
+        ];
     }
 
     private function authorizeStore(Request $request, Store $store): void

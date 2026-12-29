@@ -27,6 +27,16 @@ export function nearestFirst<T extends Point>(places: T[], from?: Point): T[] {
   return route
 }
 
+/** Reads "32.88, 13.19", or the same pair inside a long Google Maps link. */
+export function parsePoint(text: string): Point | null {
+  const t = text.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/٫/g, '.')
+  const num = '(-?\\d{1,3}\\.\\d+)'
+  const m = t.match(new RegExp(`^${num}[\\s,،]+${num}$`)) ?? t.match(new RegExp(`!3d${num}!4d${num}`)) ?? t.match(new RegExp(`(?:q=|query=|destination=|@)${num}(?:,|%2C)${num}`))
+  if (!m) return null
+  const [latitude, longitude] = [Number(m[1]), Number(m[2])]
+  return Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? { latitude, longitude } : null
+}
+
 const pair = (p: Point) => `${p.latitude},${p.longitude}`
 const maps = (path: string, query: Record<string, string>) => `https://www.google.com/maps/${path}/?${new URLSearchParams({ api: '1', ...query })}`
 

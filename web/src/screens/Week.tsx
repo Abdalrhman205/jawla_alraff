@@ -5,11 +5,10 @@ import { Alert, Chip, Empty, Loading, Stats, StatusChip, TopBar } from '../compo
 import { api } from '../lib/api'
 import { useSchedule } from '../lib/data'
 import { getCache, setCache } from '../lib/db'
-import { itemCount, quantity, shortDate, storeCount, today } from '../lib/format'
+import { dayNames as names, itemCount, quantity, shortDate, storeCount, today } from '../lib/format'
 import type { Week as WeekData } from '../lib/types'
 import { Group } from './Review'
 
-const names = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
 const plus = (ymd: string, n: number) => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y!, m! - 1, d! + n)).toISOString().slice(0, 10) }
 const weekday = (ymd: string) => new Date(`${ymd}T00:00:00Z`).getUTCDay()
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { daysLeft, digits, expiryState, itemCount, matches, quantity } from './format'
+import { daysText, parseStores, daysLeft, digits, expiryState, itemCount, matches, quantity } from './format'
 
 test('expiry uses the last day of the month and a three month window', () => {
   const now = new Date(2026, 6, 28)
@@ -32,4 +32,14 @@ test('days left counts to the last day of the month', () => {
   expect(daysLeft('2027-01', new Date(2026, 11, 29))).toBe('باقي 33 يومًا')
   expect(daysLeft('2026-12', new Date(2026, 11, 31))).toBe('ينتهي اليوم')
   expect(daysLeft('2026-11', new Date(2026, 11, 1))).toBe('منتهي الصلاحية')
+})
+
+test('a pasted list of stores is read from lines or Excel columns', () => {
+  expect(parseStores(' سوق أول | طرابلس | 091 \n\nسوق ثانٍ\tمصراتة\nثالث')).toEqual([
+    { name: 'سوق أول', market: 'طرابلس', phone: '091' }, { name: 'سوق ثانٍ', market: 'مصراتة', phone: null }, { name: 'ثالث', market: null, phone: null },
+  ])
+})
+test('visit days are named from Saturday', () => {
+  expect(daysText([0, 1, 2, 3, 4, 6])).toBe('السبت إلى الخميس')
+  expect(daysText([2, 6])).toBe('السبت، الثلاثاء')
 })

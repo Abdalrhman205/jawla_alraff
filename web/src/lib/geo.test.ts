@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { directionsUrl, distance, distanceText, nearestFirst, routeUrls } from './geo'
+import { parsePoint, directionsUrl, distance, distanceText, nearestFirst, routeUrls } from './geo'
 
 const at = (latitude: number, longitude: number) => ({ latitude, longitude })
 
@@ -22,4 +22,14 @@ test('a store without a saved place is searched by name', () => {
   const store = { id: 1, name: 'مماش', market: 'طرابلس', contact_name: null, phone: null, latitude: null, longitude: null }
   expect(new URL(directionsUrl(store)).searchParams.get('query')).toBe('مماش طرابلس')
   expect(directionsUrl({ ...store, latitude: 32.8, longitude: 13.1 })).toContain('destination=32.8%2C13.1')
+})
+
+test('a place is read from coordinates or a long Google Maps link', () => {
+  const p = { latitude: 32.8872, longitude: 13.1913 }
+  expect(parsePoint('32.8872, 13.1913')).toEqual(p)
+  expect(parsePoint('٣٢٫٨٨٧٢، ١٣٫١٩١٣')).toEqual(p)
+  expect(parsePoint('https://www.google.com/maps/place/x/@32.1,13.1,17z/data=!3d32.8872!4d13.1913')).toEqual(p)
+  expect(parsePoint('https://www.google.com/maps?q=32.8872,13.1913')).toEqual(p)
+  expect(parsePoint('قرب البحر')).toBeNull()
+  expect(parsePoint('132.8872, 13.1913')).toBeNull()
 })

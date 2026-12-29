@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ExpiryController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\OverviewController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\StoreController;
@@ -39,7 +40,9 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     });
 
     Route::middleware('role:supervisor')->group(function () {
+        Route::get('overview', OverviewController::class);
         Route::post('stores', [StoreController::class, 'store']);
+        Route::post('stores/bulk', [StoreController::class, 'bulk']);
         Route::put('stores/{store}', [StoreController::class, 'update']);
         Route::post('stores/{store}/assignments', [StoreController::class, 'assign']);
         Route::delete('assignments/{assignment}', [StoreController::class, 'unassign']);

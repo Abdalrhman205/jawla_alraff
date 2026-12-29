@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { api, ApiError, OfflineError } from './api'
 import { db, getCache, setCache } from './db'
 import { today } from './format'
+import { clearRemote } from './remote'
 import type { Point } from './geo'
 import type { Assignment, Company, Count, Draft, Me, Notice, Visit, VisitRow } from './types'
 
@@ -126,7 +127,11 @@ export async function refresh() {
   const current = async () => (await getCache<Me>('me'))?.id === me.id
   if (!(await current())) return
   await setCache('me', me)
-  if (me.role !== 'rep') return
+  if (me.role !== 'rep') {
+    const notices = await api<Notice[]>('GET', 'notifications')
+    if (await current()) await setCache('notices', notices)
+    return
+  }
   const [schedule, products, returned, drafts, notices] = await Promise.all([
     api<Assignment[]>('GET', 'schedule'), api<Company[]>('GET', 'products'),
     api<{ data: VisitRow[] }>('GET', 'visits?status=returned'), api<{ data: VisitRow[] }>('GET', 'visits?status=draft'),
@@ -142,6 +147,7 @@ export async function login(username: string, password: string) {
   const me = await api<Me>('POST', 'login', { username, password })
   const previous = await getCache<Me>('me')
   if (previous && previous.id !== me.id) await db.cache.clear()
+  clearRemote()
   await setCache('me', me)
   setState('idle')
   void sync()
@@ -151,6 +157,7 @@ export async function login(username: string, password: string) {
 export async function logout() {
   await api('POST', 'logout').catch((e) => { if (!(e instanceof ApiError)) throw e })
   await db.cache.clear()
+  clearRemote()
   setState('idle')
 }
 

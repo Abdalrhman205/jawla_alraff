@@ -21,7 +21,8 @@ class VisitController extends Controller
     public function index(Request $request)
     {
         $filters = $request->validate([
-            'status' => [Rule::enum(VisitStatus::class)],
+            // One status, or several separated by commas.
+            'status' => ['string', 'max:100'],
             'store_id' => ['integer'],
             'rep_id' => ['integer'],
             'company_id' => ['integer'],
@@ -29,9 +30,11 @@ class VisitController extends Controller
             'to' => ['date_format:Y-m-d'],
         ]);
         $query = Visit::visibleTo($request->user())
-            ->with('store:id,name,market', 'rep:id,name', 'supervisor:id,name', 'company:id,name')->withCount('items');
+            ->with('store:id,name,market', 'rep:id,name', 'supervisor:id,name', 'company:id,name')
+            ->withCount(['items', 'photos', 'items as missing_count' => fn ($q) => $q->where('is_available', false)])
+            ->when($filters['status'] ?? null, fn ($q, $value) => $q->whereIn('status', explode(',', $value)));
 
-        foreach (['status', 'store_id', 'rep_id', 'company_id'] as $column) {
+        foreach (['store_id', 'rep_id', 'company_id'] as $column) {
             $query->when($filters[$column] ?? null, fn ($q, $value) => $q->where($column, $value));
         }
 

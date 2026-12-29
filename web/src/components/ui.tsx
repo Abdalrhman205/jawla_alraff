@@ -1,9 +1,9 @@
-import { AlertTriangle, ArrowRight, Check, LoaderCircle, RotateCcw, WifiOff, X } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Check, Hourglass, LoaderCircle, RotateCcw, WifiOff, X } from 'lucide-react'
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { sync, useSyncState } from '../lib/sync'
-import { statusText } from '../lib/format'
-import type { Status } from '../lib/types'
+import { statusFor, statusText } from '../lib/format'
+import type { Role, Status } from '../lib/types'
 
 const styles = {
   accent: 'bg-accent text-ink hover:brightness-105',
@@ -19,8 +19,9 @@ const tones = { ok: 'bg-ok-soft text-ok', no: 'bg-no-soft text-no', warn: 'bg-wa
 export function Chip({ tone, icon, children }: { tone: keyof typeof tones; icon: ReactNode; children: ReactNode }) {
   return <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap [&>svg]:size-3.5 ${tones[tone]}`}>{icon}{children}</span>
 }
-export const StatusChip = ({ status }: { status: Status }) =>
-  status === 'returned' ? <Chip tone="no" icon={<RotateCcw />}>{statusText.returned}</Chip>
+export const StatusChip = ({ status, role = 'rep' }: { status: Status; role?: Role }) =>
+  role === 'supervisor' && (status === 'submitted' || status === 'returned') ? <Chip tone="warn" icon={status === 'returned' ? <RotateCcw /> : <Hourglass />}>{statusFor(status, role)}</Chip>
+  : status === 'returned' ? <Chip tone="no" icon={<RotateCcw />}>{statusText.returned}</Chip>
   : status === 'draft' ? <Chip tone="warn" icon={<LoaderCircle />}>{statusText.draft}</Chip>
   : <Chip tone="ok" icon={<Check />}>{statusText[status]}</Chip>
 
@@ -37,7 +38,7 @@ export function ConnectionBar() {
   )
 }
 
-export function Stats({ items }: { items: { label: string; value: number; icon: ReactNode; tone?: string }[] }) {
+export function Stats({ items }: { items: { label: string; value: ReactNode; icon: ReactNode; tone?: string }[] }) {
   return (
     <dl className="relative z-10 mx-auto -mt-9 flex w-[calc(100%-2rem)] max-w-5xl divide-x divide-line rounded-2xl bg-white py-3 shadow-md shadow-brand/10">
       {items.map(({ label, value, icon, tone = 'text-brand-deep' }) => (

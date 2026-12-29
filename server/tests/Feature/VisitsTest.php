@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Role;
 use App\Enums\VisitStatus;
 use App\Models\Product;
+use App\Models\Store;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -244,5 +245,44 @@ class VisitsTest extends TestCase
         $this->as($this->rep)->postJson("/api/visits/$second/submit")->assertOk();
         $this->as($this->rep)->getJson('/api/week')->assertJsonCount(2, 'visits')->assertJsonCount(0, 'missing')->assertJsonCount(0, 'near');
         $this->as($this->supervisor)->getJson('/api/week')->assertForbidden();
+    }
+
+    public function test_the_supervisor_sees_the_day_of_each_rep_and_the_waiting_reports(): void
+    {
+        $this->storeFor($this->supervisor, $this->rep, 'مماش');
+        Store::create(['supervisor_id' => $this->supervisor->id, 'name' => 'بلا مندوب']);
+        $id = $this->draft([$this->available($this->p1), ['product_id' => $this->p2, 'is_available' => false]]);
+        $this->as($this->supervisor)->getJson('/api/overview')->assertJsonPath('waiting', 0)->assertJsonPath('unassigned_stores', 1)
+            ->assertJsonPath('reps.0.planned', 2)->assertJsonPath('reps.0.done', 0);
+        $this->as($this->rep)->postJson("/api/visits/$id/submit")->assertOk();
+        $this->as($this->supervisor)->getJson('/api/overview')->assertJsonPath('waiting', 1)->assertJsonPath('reps.0.done', 1);
+        $this->as($this->supervisor)->getJson('/api/visits?status=submitted,returned')->assertJsonCount(1, 'data')->assertJsonPath('data.0.missing_count', 1);
+        $this->as($this->supervisor)->postJson("/api/visits/$id/return", ['note' => 'صوّر'])->assertOk();
+        $this->as($this->supervisor)->getJson('/api/overview')->assertJsonPath('waiting', 0)->assertJsonPath('reps.0.done', 0);
+        $this->as($this->rep)->getJson('/api/overview')->assertForbidden();
+    }
+
+    public function test_a_list_of_stores_is_added_once_and_the_rep_is_told(): void
+    {
+        $list = ['rep_id' => $this->rep->id, 'company_id' => $this->hijaz->id, 'weekdays' => [6, 1], 'monthly_target' => 4,
+            'stores' => [['name' => 'سوق الشاطئ', 'market' => 'طرابلس'], ['name' => 'قرجي'], ['name' => 'قرجي'], ['name' => 'جهاد مول']]];
+        $this->as($this->rep)->postJson('/api/stores/bulk', $list)->assertForbidden();
+        $this->as($this->supervisor)->postJson('/api/stores/bulk', $list)->assertOk()
+            ->assertExactJson(['added' => ['سوق الشاطئ', 'قرجي'], 'skipped' => ['قرجي', 'جهاد مول']]);
+        $this->as($this->supervisor)->postJson('/api/stores/bulk', $list)->assertJsonPath('added', []);
+        $this->as($this->rep)->getJson('/api/schedule')->assertJsonCount(3);
+        $this->as($this->rep)->getJson('/api/notifications')->assertJsonCount(1)->assertJsonPath('0.data.visit_id', null);
+
+        $outsider = User::factory()->create(['manager_id' => User::factory()->role(Role::Supervisor)->create(['manager_id' => $this->manager->id])->id]);
+        $this->as($this->supervisor)->postJson('/api/stores/bulk', ['rep_id' => $outsider->id, 'stores' => [['name' => 'جديد']]] + $list)->assertJsonValidationErrors('rep_id');
+        $this->assertDatabaseMissing('stores', ['name' => 'جديد']);
+    }
+
+    public function test_changing_the_days_keeps_the_same_assignment(): void
+    {
+        $assign = fn (array $days) => $this->as($this->supervisor)->postJson("/api/stores/{$this->store->id}/assignments", ['rep_id' => $this->rep->id, 'company_id' => $this->hijaz->id, 'weekdays' => $days, 'monthly_target' => 6])->assertSuccessful();
+        $assign([0, 2]);
+        $this->assertSame(1, $this->store->assignments()->count());
+        $this->as($this->rep)->getJson('/api/schedule')->assertJsonPath('0.weekdays', [0, 2])->assertJsonPath('0.monthly_target', 6);
     }
 }

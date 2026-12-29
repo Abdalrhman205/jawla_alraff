@@ -12,7 +12,7 @@ export interface Me {
   unread_notifications: number
 }
 
-export interface Product { id: number; code: string; name: string; packing: string | null; image_path: string | null }
+export interface Product { id: number; code: string; name: string; packing: string | null; image_path: string | null; is_active?: boolean; image_needs_review?: boolean; category_id?: number }
 export interface Category { id: number; name: string; products: Product[] }
 export interface Company { id: number; code: string; name: string; categories: Category[] }
 export interface Store { id: number; name: string; market: string | null; contact_name: string | null; phone: string | null; latitude: number | null; longitude: number | null }
@@ -37,6 +37,30 @@ export interface VisitRow extends VisitStub {
   items_count: number
   store: { id: number; name: string; market: string | null }
   company: { id: number; name: string }
+  rep?: { id: number; name: string }
+  submitted_at?: string | null
+  photos_count?: number
+  missing_count?: number
+}
+
+export interface Page<T> { data: T[]; current_page: number; last_page: number; total: number }
+
+/** What a supervisor works with. */
+export interface Rep { id: number; name: string; phone: string | null }
+export interface Overview { waiting: number; unassigned_stores: number; reps: (Rep & { planned: number; done: number; sent: number; last_sent_at: string | null })[] }
+export interface StoreAssignment { id: number; rep_id: number; company_id: number; weekdays: number[]; monthly_target: number; rep: { id: number; name: string }; company: { id: number; name: string } }
+export interface ManagedStore extends Store { is_active: boolean; assignments: StoreAssignment[] }
+export interface Expiring {
+  product: Product
+  store: { id: number; name: string; market: string | null }
+  rep: { id: number; name: string }
+  visit_id: string
+  visited_on: string
+  box_qty: number | null
+  carton_qty: number | null
+  expires_on: string
+  is_expired: boolean
+  photo_ids: string[]
 }
 
 export interface Visit extends VisitStub {
@@ -48,7 +72,7 @@ export interface Visit extends VisitStub {
   longitude?: number | null
   store: Store
   company: { id: number; code: string; name: string }
-  rep: { id: number; name: string }
+  rep: { id: number; name: string; phone?: string | null }
   supervisor: { id: number; name: string }
   items: (LastItem & { expires_on: string | null; note: string | null; product: Product })[]
   photos: { id: string; product_id: number | null }[]
@@ -62,7 +86,7 @@ export interface Week {
   near: { product: Product; store: string; expires_on: string; box_qty: number | null; carton_qty: number | null }[]
 }
 
-export interface Notice { id: string; data: { message: string; note: string | null; visit_id: string; status: Status }; read_at: string | null; created_at: string }
+export interface Notice { id: string; data: { message: string; note: string | null; visit_id: string | null; status: Status | null }; read_at: string | null; created_at: string }
 
 /** One counted item in a draft. `available: null` means photographed or noted but not marked yet. */
 export interface Count { available: boolean | null; box: string; carton: string; expires: string; note: string }
