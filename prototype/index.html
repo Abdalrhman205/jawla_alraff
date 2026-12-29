@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جولة الرف — النموذج الأولي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@300;500;700&display=swap">
+<style>
+/* نظام الألوان 60-30-10 */
+:root{
+  --bg:#F4F6F9; --card:#FFFFFF;          /* 60% */
+  --navy:#0A1F3A; --navy2:#14335C;      /* 30% */
+  --gold:#E8A317;                        /* 10% */
+  --ok:#0F7B55; --no:#C22F47; --warn:#9A5B00; --exp:#7A1F2B;
+  --line:#D9DEE8; --mut:#5B6B82;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--navy);font:14px "Readex Pro",Tahoma,sans-serif;padding-bottom:84px}
+button,input,select,textarea{font:inherit;color:var(--navy)}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;min-height:44px}
+input,select,textarea{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.wrap{max-width:980px;margin:auto;padding:0 12px}
+h1{font:30px Lalezar,Tahoma,sans-serif;margin:0;color:var(--gold)}
+h2{font-size:19px;margin:18px 0 8px}
+h3{font-size:15px;margin:14px 0 6px}
+.mut{color:var(--mut);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 10px #0A1F3A0d}
+.btn-main{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:700}
+.btn-navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn-ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn-no{background:#fff;border-color:var(--no);color:var(--no)}
+.btn-danger{background:var(--no);border-color:var(--no);color:#fff}
+.btn-ghost{background:transparent;border-color:transparent;color:#fff;min-height:36px;padding:6px 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.b-draft{background:#E8EDF5;color:var(--navy)}
+.b-sent{background:#FFF3D6;color:var(--warn)}
+.b-returned{background:#FDE8EC;color:var(--no)}
+.b-ok{background:#E2F3EC;color:var(--ok)}
+.b-exp{background:#F6E3E6;color:var(--exp)}
+/* الترويسة */
+header.top{background:var(--navy);color:#fff;padding:12px 0;position:sticky;top:0;z-index:20}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font:26px Lalezar,Tahoma,sans-serif;color:var(--gold);line-height:1}
+.sub{font-size:12px;color:#C9D6EA}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+nav.tabs button{white-space:nowrap;background:#ffffff14;border-color:#ffffff33;color:#fff}
+nav.tabs button.on{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:700}
+/* تسجيل الدخول */
+.login-wrap{max-width:440px;margin:34px auto;padding:0 12px}
+.login-card{background:#fff;border-radius:18px;padding:22px;border:1px solid var(--line);box-shadow:0 12px 34px #0A1F3A14}
+.login-card label{display:block;font-size:12px;margin:12px 0 4px}
+.login-card input{width:100%}
+.demo{margin-top:16px;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:12px;font-size:13px}
+.demo button{width:100%;margin-top:6px;text-align:right}
+/* بطاقات المحلات */
+.shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.shop{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.shop h3{margin:0 0 4px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--navy)}
+.stat span{font-size:12px;color:var(--mut)}
+/* بطاقة الصنف */
+.pcard{background:#fff;border:1px solid var(--line);border-inline-start:6px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.pcard.y{border-inline-start-color:var(--ok)}
+.pcard.n{border-inline-start-color:var(--no);background:#FFF7F8}
+.pcard.warn{border-inline-start-color:var(--warn)}
+.phead{display:flex;gap:12px;align-items:flex-start}
+.pimg{width:76px;height:76px;border-radius:12px;background:var(--bg);border:1px solid var(--line);object-fit:contain;flex:0 0 auto}
+.pimg-ph{width:76px;height:76px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:var(--gold);display:flex;align-items:center;justify-content:center;font:22px Lalezar,Tahoma,sans-serif;flex:0 0 auto;text-align:center;padding:4px}
+.pname{font-weight:700;font-size:15px;line-height:1.5}
+.pmeta{font-size:12px;color:var(--mut);line-height:1.6}
+.avrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.avrow button{font-weight:700;font-size:15px}
+.avrow .on-y{background:var(--ok);border-color:var(--ok);color:#fff}
+.avrow .on-n{background:var(--no);border-color:var(--no);color:#fff}
+.qtyrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.qtybox{border:1px solid var(--line);border-radius:10px;padding:8px}
+.qtybox label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;height:44px;padding:0;font-size:20px;font-weight:700}
+.stepper input{width:64px;text-align:center;font-weight:700;font-size:16px}
+.exp-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.exp-row select{flex:1}
+.warnbox{margin-top:8px;background:#FFF6E0;border:1px solid #E8C87A;color:var(--warn);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700}
+.expbox{margin-top:8px;background:#F6E3E6;border:1px solid #D89AA4;color:var(--exp);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700}
+.photorow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.photorow img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.noterow{margin-top:8px}
+.noterow input{width:100%}
+/* شريط سفلي ثابت */
+.stickybar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:30}
+.stickybar .wrap{display:flex;gap:8px;align-items:center}
+.meter{height:8px;background:#E8EDF5;border-radius:99px;overflow:hidden;flex:1}
+.meter i{display:block;height:100%;background:var(--gold);width:0;transition:width .25s}
+/* جداول */
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 8px;text-align:right;vertical-align:top}
+th{background:var(--navy);color:#fff}
+td img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.tblwrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+/* بحث وتصفية */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.toolbar input[type=search]{flex:1;min-width:180px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chips button{white-space:nowrap;border-radius:99px}
+.chips button.on{background:var(--gold);border-color:var(--gold);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2 label{font-size:12px;display:block}
+.grid2 input,.grid2 select{width:100%;margin-top:4px}
+.err{background:#FDE8EC;color:var(--no);border:1px solid #F3B7C2;border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+.okbox{background:#E2F3EC;color:var(--ok);border:1px solid #A9DCC8;border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+.timeline{border-inline-start:3px solid var(--line);margin:8px 0;padding-inline-start:14px}
+.timeline div{margin:6px 0;font-size:13px}
+@media print{header.top,.stickybar,.noprint{display:none!important}body{background:#fff;padding:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="bar"></div>
+
+<script>
+/* ===== بيانات الأصناف (من index.html الحالي) ===== */
+const D=[["البسكويت والكراكرز", [["بسكويت ROCKY CRACKER", "35 جرام (32×1ك)"], ["بسكويت روكي أعواد مالحة", "50 جرام"], ["بسكويت روكي بريتزل", "100 جرام"], ["بسكويت روكي كراكر", "200 جرام"], ["بسكويت روكي", "250 جرام"], ["بسكويت روكي أعواد مالحة", "250 جرام"], ["بسكويت جمانه دايجستف", "150 جرام (1×30)"], ["بسكويت جمانه", "190 جرام (1×15)"], ["بسكويت جمانه خالي من السكر", "6 باكو × 24 قطعة"], ["ريجالو بسكويت", "40 جرام (1×6×24)"], ["ريجالو بسكويت", "70 جرام (1×24)"], ["كول بسكويت", "55 جرام (6×24)"], ["كول بسكويت", "80 جرام (1×24)"], ["كول كوكيز", "150 جرام × 12 قطعة"], ["كول بسكويت عائلي", "370 جرام (1×12)"], ["كول راوند", "1×20"], ["كول 4 وينر", "1×30"], ["كول 9 وينر عائلي", "1×20"], ["ماكسن كاكاو بسكويت", "38 جرام"], ["ماكسن كوكيز", "43 جرام (6×24)"], ["ماكسن بسكويت", "76 جرام (1×24)"], ["ماكسن لكاري", "156 جرام (1×24)"], ["ماكسن بسكويت", "380 جرام (1×12)"], ["ماكسن بسكويت XL", "400 جرام (1×15)"], ["ماكسن بسكويت كوكيز عائلي", "1×20"], ["بسكويت قاليت", "1×20"], ["ماكسن قاليت", "1×24"], ["ماكسن قاليت مغطى بالشوكليت", "1ص × 20ق"], ["بسكويت زبدة طبيعي فينسيني", "200 جرام"]]], ["الويفر والكيك", [["ماكس ويفر", "1×30"], ["ماكسن ويفر عائلي", "1×24"], ["شوكو ماكس ويفر مغطى بالشوكولاتة", "1ص × 6ب × 24ق"], ["ماكسن كيك عائلي", "1×15"]]], ["الشوكولاتة والبارات", [["مومنت بار جوز الهند", "35 جرام (6×24)"], ["كول ماكسي بريك", "40 جرام (1×6×25)"], ["كول ماكسي بريك بالفستق", "40 جرام (1×6×25)"], ["كول بريك", "6×24"], ["شيكولاته هابي كلاسيك", "42 جرام (6×30)"], ["هابي بار", "6×30"], ["ماكسن لوميجا 4 مغطى بالشوكلت", "56 جرام (1×30)"], ["ماكسن لوميجا عائلي", "1×20"], ["ماكسن تابلت", "87 جرام (1ص × 36ق)"], ["ماكسن كواثرو", "65 جرام (1×50)"], ["مومنت بندق حبة كاملة", "1×12"], ["مومنت نكهات", "1×17"], ["مومنت اسطنبول", "1ص × 3ب × 12ق"], ["مومنت كاريبي بجوز الهند", "1ص × 3ب × 12ق"], ["مومنت الجزائرية بالليمون واللوز", "1ص × 3ب × 12ق"], ["مومنت الجزائر بالليمون واللوز", "1ص × 6ب × 24ق"]]], ["العلك والحلويات", [["علكة وان دي ميني ستيك", "2.2 جرام (5×24×24)"], ["علك 1Day نعناع", "12 باكو × 6 قطع"], ["علك نكست نعناع", "باكو × 6 ق 12"], ["حلوى حبوب نكست", "6×12"]]], ["الحلاوة الشامية", [["حلوى شامية طبيعية", "90 جرام"], ["حلوى شامية طبيعية", "200 جرام (1ص × 24 علبة)"], ["حلوى شامية طبيعية", "350 جرام (1ص × 12 علبة)"], ["حلوى شامية باللوز", "200 جرام (1ص × 24 علبة)"], ["حلوى شامية باللوز", "350 جرام (1ص × 12 علبة)"], ["حلوى شامية بالفستق", "200 جرام (1ص × 24 علبة)"], ["حلوى شامية بالفستق", "350 جرام (1ص × 12 علبة)"]]], ["المكرونة", [["مكرونة ليجوري الإيطالية", "500 جرام (X16)"], ["مكرونة ليجوري سباقيتي الإيطالية", "500 جرام (X20)"], ["مكرونة ليجوري سبشيال", "500 جرام (X12)"], ["مكرونة ليجوري دايت", "500 جرام (X8)"]]]];
+const N=[["شوكولاتة الهدايا (اليت)", [["اليت هدايا 90 جرام", "1*10"], ["اليت هدايا 95 جرام", "1*24"], ["اليت هدايا كوليكشن", "112 جرام (1ص * 12 باكو)"], ["هدايا اليت لاف", "(10*1) 120 جرام"], ["هدايا اليت برستيج", "(10*1) 156 جرام"], ["اليت قلوب", "(6*1) 160 جرام"], ["اليت هدايا Golden Quartet", "(10*1) 160 جرام"], ["اليت هدايا شنطة", "(10*1) 160 جرام"], ["هدايا اليت", "(10*1) 162 جرام"], ["اليت هدايا شنطة", "(10*1) 164 جرام"], ["اليت هدايا ترافيل", "(12*1) 166 جرام"], ["هدايا اليت ألوان", "(10*1) 166 جرام"], ["اليت هدايا دبي بالفستق", "(10*1) 168 جرام"], ["اليت هدايا لاف بينك", "(10*1) 168 جرام"], ["هدايا اليت برستيج", "(10*1) 168 جرام"], ["اليت هدايا", "(10*1) 170 جرام"], ["اليت هدايا", "(12*1) 174 جرام"], ["هدايا اليت برستيج", "(10*1) 178 جرام"], ["اليت هدايا", "(10*1) 200 جرام"], ["اليت هدايا لقصري", "(10*1) 204 جرام"], ["اليت هدايا برستيج", "(10*1) 204 جرام"], ["اليت هدايا", "(12*1) 210 جرام"], ["اليت هدايا", "(12*1) 216 جرام"], ["اليت هدايا شنطة", "(10*1) 228 جرام"], ["اليت هدايا ترافل", "(10*1) 230 جرام"], ["اليت هدايا", "(10*1) 244 جرام"], ["اليت هدايا", "(10*1) 248 جرام"], ["اليت هدايا ترافل", "(10*1) 252 جرام"], ["اليت هدايا", "(10*1) 256 جرام"], ["اليت هدايا", "(10*1) 260 جرام"], ["اليت هدايا", "(10*1) 262 جرام"], ["اليت ترافل", "(10*1) 264 جرام"], ["اليت هدايا كولكشن", "(10*1) 267 جرام"]]], ["الشوكولاتة العادية والبارات", [["اليت دبي نكهات", "(6*24) 30 جرام"], ["اليت دبي نكهات", "(12*12) 90 جرام"], ["اليت Choco chicky بكريمة الفانيليا", "50 جرام (1ص*6ب*12ق)"], ["اليت تابلت", "60 جرام (12 باكو * 6ق)"], ["اليت ألوان", "5*1"], ["اليت فولونتا مشكلة", "5*1"], ["طياش كراش بار", "(6*24) 40 جرام"], ["طياش شكلاطة دالي", "24*12"], ["شيكولاتة مربعات قوبلانة بولندية", "60*4*1"], ["شوكليت سوكادو", "400 جرام"], ["شوكليت سوكادو", "800 جرام"], ["شوكولاتة فال دور الإيطالية", "(1*10) 400 جرام"], ["شوكولاتة فال دور الإيطالية", "(1*6) 800 جرام"]]], ["البسكويت والرقائق", [["بسكويت جزيكي", "(1*35) 30 جرام"], ["بسكويت جزيكي بولندي", "20*1"], ["رقائق الزبدة", "1.6 ك (1ص * 6 كيس)"]]], ["الحلوى والجيلي", [["سويت باك ستاند", "(6*12) 30 جرام"], ["سويت باك ستاند", "(6*8) 60 جرام"], ["طياش جيلي نكهات", "(8*24) 30 جرام"], ["طياش جيلي نكهات شريط", "72*6"], ["طياش جيلي داملا", "(6*12) 80 جرام"], ["طياش جيلي داملا", "(1*12) 160 جرام"], ["طياش جيلي داملا كيس", "(1*12) 1 كيلو"], ["طياش جيلي حافظة", "(1*12) 1 كيلو"], ["طياش حلوى", "(1*24) 90 جرام"], ["طياش حلوى كيس", "(1*24) 170 & 200 جرام"], ["طياش حلوى مشكلة (كود 7501&5539)", "(1*12) 325 & 350 جرام"], ["طياش حلوى كيس", "(1*8) 1 كيلو"], ["حلوى بومبو", "1*32*40"], ["كوكوز هافانا", "(12*24) 11 جرام"], ["كوكوز هافانا", "(6*24) 40 جرام"], ["كونفيتي هافانا حافظة", "2 ك (1ص * 6 باكو)"]]], ["العلك واللبان", [["لبان 2 حبة ميسكة طبيعية", "باكو 1*12"], ["علك 4 حبات متنوع", "1ص * 40 باكو * 50 ق"], ["علك 5 شرائح نوفا متنوعة", "12*20"], ["علك باطوق 8 حبات نوفا متنوع", "12*10"], ["علك نوفا باوش متنوع", "1ص * 8 باكو * 10 ق"], ["علكة 5 شرائح باطوق متنوعة", "باكو 50 * 1"], ["علكة بينقو", "1*40*50"], ["علكة ماجيك", "1*12*40"]]], ["القهوة والمشروبات الساخنة", [["قهوة كراون جولد", "2 جرام (8 باكو * 50 ق)"], ["كافيه كراون 2*1", "11 جرام (24 باكو * 10 ق)"], ["كافيه كراون 2*1", "11 جرام (8 باكو * 24 ق)"], ["كافيه كراون كابتشينو إيطالي بدون سكر", "12.5 جرام (12 باكو * 20 ق)"], ["كافيه كراون كابتشينو إيطالي بدون سكر", "12.5 جرام (24 باكو * 10 ق)"], ["قهوة كراون 3 في 1 - أكشن", "17 جرام (8 باكو * 24 ق)"], ["كافيه كراون لاتيه", "17 جرام (12 باكو * 24 ق)"], ["كافيه كراون موكا", "17 جرام (8 باكو * 24 ق)"], ["كافيه كراون وايت شوكلت موكا", "17 جرام (8 باكو * 24 ق)"], ["كافيه كراون بالرغوة المركزة", "17.5 جرام (8 باكو * 24 ق)"], ["قهوة كراون 3 في 1 بنكهة البندق", "18 جرام (24 باكو * 10 ق)"], ["كافيه كراون هوت شوكلت", "18.5 جرام (8 باكو * 24 ق)"], ["كافيه كراون هوت شوكليت", "18.5 جرام (24 باكو * 10 ق)"], ["كافيه كراون لاتيه", "20 جرام (12 باكو * 20 ق)"], ["كافيه كراون كابتشينو إيطالي", "25 جرام (12 كيس * 20 ق)"], ["كافيه كراون كابتشينو إيطالي (مع كوب)", "25 جرام (12 كيس * 20 ق)"], ["كافيه كراون كابتشينو إيطالي", "25 جرام (24 كيس * 10 ق)"], ["قهوة كراون نسكافيه كلاسيك", "100 جرام (6 علبة زجاج)"], ["قهوة كراون نسكافيه جولد", "100 جرام (6 علبة زجاج)"]]], ["خامات الحلويات والمصانع", [["أقراص شوكليت 5 كيلو", "1ص * 2 كيس"], ["أقراص شوكليت كمباوند", "بالوزن / كرتون"], ["حشوات كريمة", "بالوزن / كرتون"]]]];
+
+/* ===== الثوابت ===== */
+const COMPANIES={hijaz:'الحجاز',nawr:'النورس'};
+const STATUS={draft:'مسودة',sent:'مُرسل للمشرف',returned:'مُرجع',approved_sup:'معتمد — بانتظار المدير',approved_mgr:'مرفوع — بانتظار المدير العام',seen:'مُطّلع عليه (نهائي)'};
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const USERS=[
+ {id:'u1',name:'أحمد المندوب',role:'delegate',company:'hijaz',supervisor:'محمد المشرف',phone:'091-0000001',username:'delegate',password:'1234'},
+ {id:'u2',name:'محمد المشرف',role:'supervisor',company:'hijaz',supervisor:'—',phone:'091-0000002',username:'supervisor',password:'1234'},
+ {id:'u3',name:'خالد المدير',role:'manager',company:'hijaz',supervisor:'—',phone:'091-0000003',username:'manager',password:'1234'},
+ {id:'u4',name:'المدير العام',role:'gm',company:'hijaz',supervisor:'—',phone:'091-0000004',username:'gm',password:'1234'},
+];
+const ROLE_NAME={delegate:'مندوب',supervisor:'مشرف',manager:'مدير',gm:'مدير عام'};
+const SEED_SHOPS=[
+ {id:'s1',name:'جهاد مول',area:'السياحية، طرابلس',owner:'جهاد',phone:'091-1111111',company:'hijaz',delegateId:'u1'},
+ {id:'s2',name:'مماش ماركت',area:'الجرابة، طرابلس',owner:'مماش',phone:'091-2222222',company:'hijaz',delegateId:'u1'},
+ {id:'s3',name:'سوق النور',area:'سوق الجمعة، طرابلس',owner:'النور',phone:'091-3333333',company:'hijaz',delegateId:'u1'},
+ {id:'s4',name:'هايبر ماركت السلام',area:'عين زارة',owner:'السلام',phone:'091-4444444',company:'hijaz',delegateId:'u1'},
+ {id:'s5',name:'سوبر ماركت الأمل',area:'طريق الشط',owner:'الأمل',phone:'091-5555555',company:'hijaz',delegateId:'u1'},
+ {id:'s6',name:'محل البركة',area:'تاجوراء',owner:'البركة',phone:'091-6666666',company:'hijaz',delegateId:'u1'},
+ {id:'s7',name:'ماركت الزيتون',area:'قصر بن غشير',owner:'الزيتون',phone:'091-7777777',company:'hijaz',delegateId:'u1'},
+];
+/* صور كتالوج النورس (alnwresgroup.com) — تُطابَق بالاسم حيث أمكن */
+function imgFor(p){
+  const n=p.name,w=p.weight;
+  if(n.includes('اليت هدايا')&&w.includes('164'))return 'https://alnwresgroup.com/assets/img/products/p3035.jpg';
+  if(n.includes('اليت هدايا')&&w.includes('170'))return 'https://alnwresgroup.com/assets/img/products/p3040.jpg';
+  if(n.includes('اليت هدايا')&&w.includes('200'))return 'https://alnwresgroup.com/assets/img/products/p3043.jpg';
+  if(n.includes('اليت قلوب'))return 'https://alnwresgroup.com/assets/img/products/p3031.jpg';
+  if(n.includes('اليت ترافل')&&w.includes('264'))return 'https://alnwresgroup.com/assets/img/products/p2683.jpg';
+  if(n.includes('اليت دبي')&&w.includes('30'))return 'https://alnwresgroup.com/assets/img/products/p2685.jpg';
+  if(n.includes('اليت دبي')&&w.includes('90'))return 'https://alnwresgroup.com/assets/img/products/p2689.jpg';
+  if(n.includes('اليت ألوان'))return 'https://alnwresgroup.com/assets/img/products/p3020.jpg';
+  if(n.includes('فولونتا'))return 'https://alnwresgroup.com/assets/img/products/p3029.jpg';
+  if(n.includes('أقراص شوكليت'))return 'https://alnwresgroup.com/assets/img/products/p3002.jpg';
+  return null;
+}
+/* تسطيح الأصناف بمعرّف ثابت */
+const PRODUCTS=[];
+[['hijaz',D],['nawr',N]].forEach(([co,data])=>{
+  data.forEach(([cat,items],ci)=>items.forEach(([name,weight],ii)=>{
+    const p={id:co+'-'+(ci+1)+'-'+(ii+1),company:co,cat,name,weight};
+    p.img=imgFor(p);PRODUCTS.push(p);
+  }));
+});
+const myProducts=co=>PRODUCTS.filter(p=>p.company===co);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const todayStr=()=>new Date().toLocaleDateString('en-CA');
+const uid=()=>'v'+Date.now().toString(36)+Math.floor(Math.random()*999);
+function expDate(ym){ if(!ym)return null; const [y,m]=ym.split('-').map(Number); return new Date(y,m,0); }
+function expState(ym){ const d=expDate(ym); if(!d)return ''; const now=new Date(); if(d<now)return 'expired'; const lim=new Date(); lim.setMonth(lim.getMonth()+3); return d<lim?'near':''; }
+function fmtExp(ym){ if(!ym)return '—'; const [y,m]=ym.split('-'); return MONTHS[+m-1]+' '+y; }
+
+/* ===== الحالة ===== */
+const KEY='jawla-proto-v1';
+let state;
+function seed(){
+  const now=new Date(); const ym=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const in1=new Date(now); in1.setMonth(in1.getMonth()+1);
+  const in2=new Date(now); in2.setMonth(in2.getMonth()+2);
+  const past=new Date(now); past.setMonth(past.getMonth()-1);
+  const far=new Date(now); far.setMonth(far.getMonth()+8);
+  const items={};
+  const ps=myProducts('hijaz').slice(0,14);
+  ps.forEach((p,i)=>{
+    if(i%5===4){items[p.id]={st:'n'};return;}
+    items[p.id]={st:'y',qb:6+i,qc:i%3===0?1:0,exp:ym(i===2?in1:i===5?past:i===8?in2:far),note:i===1?'طلبية مقترحة':''};
+  });
+  const visits=[
+    {id:'v-seed-1',shopId:'s1',delegateId:'u1',date:todayStr(),status:'sent',items,history:[{s:'draft',t:'مسودة',at:'اليوم 09:12'},{s:'sent',t:'أرسلها المندوب للمشرف',at:'اليوم 10:40'}]},
+    {id:'v-seed-2',shopId:'s2',delegateId:'u1',date:todayStr(),status:'draft',items:{[ps[0].id]:{st:'y',qb:12,qc:0,exp:ym(far),note:''}},history:[{s:'draft',t:'مسودة جديدة',at:'اليوم 11:05'}]},
+    {id:'v-seed-3',shopId:'s3',delegateId:'u1',date:todayStr(),status:'approved_mgr',items:{[ps[1].id]:{st:'y',qb:20,qc:2,exp:ym(far),note:''}},history:[{s:'sent',t:'أُرسلت للمشرف',at:'أمس'},{s:'approved_sup',t:'اعتمدها المشرف',at:'أمس'},{s:'approved_mgr',t:'رفعها المدير',at:'أمس'}]},
+  ];
+  return {shops:JSON.parse(JSON.stringify(SEED_SHOPS)),visits,session:null};
+}
+function load(){ try{state=JSON.parse(localStorage.getItem(KEY))||seed();}catch(e){state=seed();} }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} }
+load();
+let view={name:'login',shopId:null,visitId:null,reportId:null,cat:'all',q:'',flt:''};
+const me=()=>USERS.find(u=>u.id===state.session)||null;
+const shopById=id=>state.shops.find(s=>s.id===id);
+const visitById=id=>state.visits.find(v=>v.id===id);
+const myShops=()=>state.shops.filter(s=>s.delegateId===me().id);
+const visitsOfShop=sid=>state.visits.filter(v=>v.shopId===sid).sort((a,b)=>b.date.localeCompare(a.date));
+function todayStatus(shopId){ const v=state.visits.find(v=>v.shopId===shopId&&v.date===todayStr()); return v?v.status:null; }
+function lastVisitInfo(shopId,prodId){
+  const vs=visitsOfShop(shopId).filter(v=>v.id!==view.visitId&&v.items[prodId]);
+  if(!vs.length)return '';
+  const it=vs[0].items[prodId];
+  return it.st==='n'?'آخر زيارة: ناقص':('آخر زيارة: '+(it.qb||0)+' علبة');
+}
+
+/* ===== الدخول ===== */
+function doLogin(u,p){
+  const user=USERS.find(x=>x.username===u&&x.password===p);
+  if(!user){document.getElementById('loginErr').hidden=false;return;}
+  state.session=user.id;save();
+  view={name:user.role==='delegate'?'home':'dash',shopId:null,visitId:null,reportId:null,cat:'all',q:'',flt:''};
+  render();
+}
+function doLogout(){state.session=null;save();view={name:'login'};render();}
+function fillDemo(u){document.getElementById('lu').value=u;document.getElementById('lp').value='1234';}
+
+/* ===== زيارة جديدة / فتح ===== */
+function newVisit(shopId){
+  const shop=shopById(shopId);
+  let v=state.visits.find(v=>v.shopId===shopId&&v.date===todayStr()&&v.status==='draft');
+  if(!v){v={id:uid(),shopId,delegateId:me().id,date:todayStr(),status:'draft',items:{},history:[{s:'draft',t:'مسودة جديدة',at:'الآن'}]};state.visits.push(v);save();}
+  view={name:'visit',shopId,visitId:v.id,cat:'all',q:'',flt:''};render();
+}
+function openVisit(vid){const v=visitById(vid);view={name:'visit',shopId:v.shopId,visitId:vid,cat:'all',q:'',flt:''};render();}
+function openReport(vid){view={name:'report',reportId:vid};render();}
+
+/* ===== تحديث عناصر الزيارة ===== */
+function curVisit(){return visitById(view.visitId);}
+function setItem(pid,patch){const v=curVisit();v.items[pid]={...(v.items[pid]||{}),...patch};save();}
+function toggleSt(pid,st){const v=curVisit();const cur=(v.items[pid]||{}).st;setItem(pid,{st:cur===st?'':st});renderCards();updateProgress();}
+function stepQty(pid,field,delta){const v=curVisit();const cur=(v.items[pid]||{})[field]||0;const nv=Math.max(0,cur+delta);setItem(pid,{[field]:nv,st:nv>0?'y':((v.items[pid]||{}).st||'')});renderCards();updateProgress();}
+function setQty(pid,field,val){const n=Math.max(0,parseInt(val)||0);setItem(pid,{[field]:n,st:n>0?'y':((curVisit().items[pid]||{}).st||'')});updateProgress();}
+function setExp(pid,val){setItem(pid,{exp:val});renderCards();updateProgress();}
+function setNote(pid,val){setItem(pid,{note:val});}
+function takePhoto(pid,inp){
+  const f=inp.files[0];if(!f)return;
+  const im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas');const r=Math.min(1,700/Math.max(im.width,im.height));c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);setItem(pid,{photo:c.toDataURL('image/jpeg',.72)});URL.revokeObjectURL(im.src);renderCards();};
+  im.src=URL.createObjectURL(f);
+}
+function removePhoto(pid){setItem(pid,{photo:''});renderCards();}
+function doneCount(v){return Object.values(v.items).filter(i=>i.st).length;}
+function updateProgress(){
+  const v=curVisit();if(!v)return;
+  const total=myProducts(me().company).length,done=doneCount(v);
+  const el=document.getElementById('progTxt');if(el)el.textContent=done+' / '+total;
+  const fill=document.getElementById('progFill');if(fill)fill.style.width=(total?done/total*100:0)+'%';
+  const rem=document.getElementById('progRem');if(rem)rem.textContent='باقي '+(total-done)+' صنف';
+}
+function captureGPS(){
+  const v=curVisit();const msg=document.getElementById('gpsMsg');
+  const setGps=(gps)=>{v.gps=gps;save();render();};
+  if(!navigator.geolocation){ if(msg)msg.textContent='المتصفح لا يدعم GPS.'; return; }
+  if(msg)msg.textContent='جارٍ تحديد الموقع... تأكد أن GPS مفعّل.';
+  navigator.geolocation.getCurrentPosition(
+    pos=>setGps({lat:+pos.coords.latitude.toFixed(6),lng:+pos.coords.longitude.toFixed(6),acc:Math.round(pos.coords.accuracy||0),at:new Date().toLocaleTimeString('ar-LY'),demo:false}),
+    err=>{
+      /* نموذج تجريبي فقط: موقع افتراضي (طرابلس) عند رفض الإذن — في النسخة النهائية يُمنع الإرسال بدون GPS حقيقي */
+      setGps({lat:32.8966,lng:13.1762,acc:0,at:new Date().toLocaleTimeString('ar-LY'),demo:true});
+      if(msg)msg.textContent='تم رفض إذن الموقع — استُخدم موقع تجريبي للمعاينة فقط.';
+    },
+    {enableHighAccuracy:true,timeout:10000});
+}
+function submitVisit(){
+  const v=curVisit();
+  if(doneCount(v)===0){alert('لم تُحصر أي أصناف بعد. اختر متوفر/ناقص لصنف واحد على الأقل.');return;}
+  if(!v.gps){alert('سجّل موقعك أولًا (GPS إلزامي) بالضغط على زر «تسجيل موقعي» أعلى شاشة الحصر.');window.scrollTo({top:0,behavior:'smooth'});return;}
+  v.status='sent';v.history.push({s:'sent',t:'أنهى المندوب الزيارة وأرسلها للمشرف',at:'الآن'});save();
+  view={name:'home'};render();
+}
+function norm(s){return String(s||'').toLowerCase().replace(/[ً-ٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');}
+
+/* ===== عرض بطاقات الأصناف ===== */
+function renderCards(){
+  const box=document.getElementById('cards');if(!box)return;
+  const v=curVisit();const shop=shopById(v.shopId);
+  let list=myProducts(me().company);
+  if(view.cat!=='all')list=list.filter(p=>p.cat===view.cat);
+  if(view.q){const words=norm(view.q).split(/\s+/).filter(Boolean);list=list.filter(p=>words.every(w=>norm(p.name+' '+p.weight+' '+p.cat).includes(w)));}
+  if(view.flt==='y')list=list.filter(p=>(v.items[p.id]||{}).st==='y');
+  if(view.flt==='n')list=list.filter(p=>(v.items[p.id]||{}).st==='n');
+  if(view.flt==='t')list=list.filter(p=>!(v.items[p.id]||{}).st);
+  if(view.flt==='w')list=list.filter(p=>expState((v.items[p.id]||{}).exp)==='near'||expState((v.items[p.id]||{}).exp)==='expired');
+  const cats=[...new Set(myProducts(me().company).map(p=>p.cat))];
+  let h='';let last='';
+  list.forEach(p=>{
+    if(p.cat!==last){last=p.cat;h+='<h3>'+esc(p.cat)+'</h3>';}
+    const it=v.items[p.id]||{};const es=expState(it.exp);
+    const cls='pcard '+(it.st||'')+(es?' warn':'');
+    const img=p.img?('<img class="pimg" src="'+p.img+'" alt="" loading="lazy" onerror="this.outerHTML=this.dataset.ph" data-ph=\'<div class="pimg-ph">'+esc(p.name.slice(0,2))+'</div>\'>'):('<div class="pimg-ph">'+esc(p.name.slice(0,2))+'</div>');
+    const years=[];const nowY=new Date().getFullYear();for(let y=nowY;y<=nowY+5;y++)years.push(y);
+    h+='<div class="'+cls+'">'
+      +'<div class="phead">'+img+'<div class="grow"><div class="pname">'+esc(p.name)+'</div><div class="pmeta">'+esc(p.weight)+' · '+esc(p.cat)+'<br>'+esc(lastVisitInfo(v.shopId,p.id))+'</div></div></div>'
+      +'<div class="avrow"><button class="'+(it.st==='y'?'on-y':'')+'" onclick="toggleSt(\''+p.id+'\',\'y\')">✓ متوفر</button><button class="'+(it.st==='n'?'on-n':'')+'" onclick="toggleSt(\''+p.id+'\',\'n\')">✗ ناقص</button></div>'
+      +(it.st!=='n'?(
+        '<div class="qtyrow">'
+        +'<div class="qtybox"><label>بالعلبة</label><div class="stepper"><button onclick="stepQty(\''+p.id+'\',\'qb\',1)">+</button><input type="number" min="0" inputmode="numeric" value="'+(it.qb??'')+'" onchange="setQty(\''+p.id+'\',\'qb\',this.value)"><button onclick="stepQty(\''+p.id+'\',\'qb\',-1)">−</button></div></div>'
+        +'<div class="qtybox"><label>بالكرتون (اختياري)</label><div class="stepper"><button onclick="stepQty(\''+p.id+'\',\'qc\',1)">+</button><input type="number" min="0" inputmode="numeric" value="'+(it.qc??'')+'" onchange="setQty(\''+p.id+'\',\'qc\',this.value)"><button onclick="stepQty(\''+p.id+'\',\'qc\',-1)">−</button></div></div>'
+        +'</div>'
+        +'<div class="exp-row"><span class="mut">الصلاحية:</span><select onchange="setExp(\''+p.id+'\',this.value)"><option value="">— اختر —</option>'+MONTHS.map((m,mi)=>{const val=nowY+'-'+String(mi+1).padStart(2,'0');return '<option value="'+val+'" '+(it.exp===val?'selected':'')+'>'+m+' '+nowY+'</option>';}).join('')+MONTHS.map((m,mi)=>{const val=(nowY+1)+'-'+String(mi+1).padStart(2,'0');return '<option value="'+val+'" '+(it.exp===val?'selected':'')+'>'+m+' '+(nowY+1)+'</option>';}).join('')+MONTHS.map((m,mi)=>{const val=(nowY+2)+'-'+String(mi+1).padStart(2,'0');return '<option value="'+val+'" '+(it.exp===val?'selected':'')+'>'+m+' '+(nowY+2)+'</option>';}).join('')+'</select></div>'
+        +(es==='near'?'<div class="warnbox">⚠ صلاحية قريبة: '+fmtExp(it.exp)+' (أقل من 3 أشهر) — ستظهر في قائمة المشرف</div>':'')
+        +(es==='expired'?'<div class="expbox">⛔ منتهي: '+fmtExp(it.exp)+'</div>':'')
+        +'<div class="photorow"><label class="btn-main" style="padding:10px 14px;border-radius:10px;cursor:pointer;display:inline-block">📷 صوّر الرف<input type="file" accept="image/*" capture="environment" hidden onchange="takePhoto(\''+p.id+'\',this)"></label>'
+        +(it.photo?'<img src="'+it.photo+'" alt="صورة الرف"><button onclick="removePhoto(\''+p.id+'\')">حذف الصورة</button>':'<span class="mut">صورة الرف تُحفظ مع التقرير</span>')
+        +'</div>'
+        +'<div class="noterow"><input placeholder="ملاحظة / طلبية مقترحة..." value="'+esc(it.note||'')+'" oninput="setNote(\''+p.id+'\',this.value)"></div>'
+      ):'<div class="mut" style="margin-top:8px">صنف ناقص — لا حاجة للكمية والصلاحية.</div>')
+      +'</div>';
+  });
+  box.innerHTML=h||'<div class="card">لا يوجد صنف مطابق. امسح البحث أو غيّر التصفية.</div>';
+  const chips=document.getElementById('chips');
+  if(chips)chips.innerHTML=['all',...cats].map(c=>'<button class="'+(view.cat===c?'on':'')+'" onclick="view.cat=\''+c+'\';renderCards()">'+(c==='all'?'كل الأقسام':esc(c))+'</button>').join('');
+  updateProgress();
+}
+
+/* ===== مسار التقرير ===== */
+function act(vid,next,label,reason){
+  const v=visitById(vid);v.status=next;
+  v.history.push({s:next,t:label+(reason?' — السبب: '+reason:''),at:'الآن'});
+  if(reason)v.returnReason=reason;
+  save();render();
+}
+function returnReport(vid){
+  const r=document.getElementById('retReason').value.trim();
+  if(!r){alert('اكتب سبب الإرجاع أولًا.');return;}
+  act(vid,'returned','أرجعها المشرف للمندوب',r);
+}
+function nearExpiryList(){
+  const out=[];
+  state.visits.forEach(v=>{
+    if(v.status==='draft')return;
+    Object.entries(v.items).forEach(([pid,it])=>{
+      const es=expState(it.exp);if(!es)return;
+      const p=PRODUCTS.find(x=>x.id===pid);if(!p)return;
+      out.push({v,p,it,es,shop:shopById(v.shopId),del:USERS.find(u=>u.id===v.delegateId)});
+    });
+  });
+  return out.sort((a,b)=>expDate(a.it.exp)-expDate(b.it.exp));
+}
+
+/* ===== المشرف: إضافة محل ===== */
+function addShop(){
+  const name=document.getElementById('ns-name').value.trim();
+  if(!name){alert('اكتب اسم المحل.');return;}
+  const s={id:'s'+Date.now().toString(36),name,area:document.getElementById('ns-area').value.trim(),owner:document.getElementById('ns-owner').value.trim(),phone:document.getElementById('ns-phone').value.trim(),company:me().company,delegateId:document.getElementById('ns-del').value};
+  state.shops.push(s);save();render();
+}
+function addProduct(){
+  const name=document.getElementById('np-name').value.trim();
+  if(!name){alert('اكتب اسم الصنف.');return;}
+  const co=(me().role==='gm')?document.getElementById('np-co').value:me().company;
+  const cat=document.getElementById('np-cat').value.trim()||'عام';
+  const p={id:co+'-new-'+Date.now().toString(36),company:co,cat,name,weight:document.getElementById('np-w').value.trim(),img:document.getElementById('np-img').value.trim()||null};
+  PRODUCTS.push(p);render();
+}
+function addUser(){
+  const name=document.getElementById('nu-name').value.trim(),un=document.getElementById('nu-un').value.trim();
+  if(!name||!un){alert('اكتب الاسم واسم المستخدم.');return;}
+  USERS.push({id:'u'+Date.now().toString(36),name,role:document.getElementById('nu-role').value,company:document.getElementById('nu-co').value,supervisor:'—',phone:'',username:un,password:document.getElementById('nu-pw').value||'1234'});
+  render();
+}
+
+/* ===== العرض ===== */
+function headerHTML(){
+  const u=me();if(!u)return '';
+  const tabs={
+    delegate:[['home','زياراتي اليوم'],['reports','تقاريري']],
+    supervisor:[['dash','لوحة المشرف'],['shops','المحلات'],['products','الأصناف'],['near','الصلاحية القريبة']],
+    manager:[['dash','لوحة المدير']],
+    gm:[['dash','لوحة المدير العام'],['products','الأصناف'],['users','الحسابات']],
+  }[u.role]||[['dash','الرئيسية']];
+  return '<header class="top"><div class="wrap"><div><div class="logo">جولة الرف</div><div class="sub">شركة '+COMPANIES[u.company]+' · '+esc(u.name)+' · '+ROLE_NAME[u.role]+'</div></div><button class="btn-ghost" onclick="doLogout()">خروج</button></div>'
+    +'<div class="wrap"><nav class="tabs">'+tabs.map(([n,l])=>'<button class="'+(view.name===n?'on':'')+'" onclick="view={name:\''+n+'\'};render()">'+l+'</button>').join('')+'</nav></div></header>';
+}
+function badge(st){return '<span class="badge b-'+(st==='draft'?'draft':st==='sent'?'sent':st==='returned'?'returned':st==='seen'?'ok':'ok')+'">'+STATUS[st]+'</span>';}
+function shopCard(s){
+  const st=todayStatus(s.id);const vs=visitsOfShop(s.id);
+  const btn=st==='sent'||st==='approved_sup'||st==='approved_mgr'||st==='seen'
+    ?'<button class="btn-navy" onclick="openReport(\''+vs[0].id+'\')">عرض تقرير اليوم</button>'
+    :st==='returned'?'<button class="btn-main" onclick="openVisit(\''+vs[0].id+'\')">تعديل وإعادة إرسال</button>'
+    :st==='draft'?'<button class="btn-main" onclick="openVisit(\''+vs[0].id+'\')">أكمل المسودة</button>'
+    :'<button class="btn-main" onclick="newVisit(\''+s.id+'\')">ابدأ الزيارة</button>';
+  return '<div class="shop"><h3>'+esc(s.name)+'</h3><div class="mut">'+esc(s.area)+' · مسؤول المحل: '+esc(s.owner)+' · '+esc(s.phone)+'</div>'
+    +'<div class="mut" style="margin:6px 0">زيارات هذا الشهر: '+vs.length+' · آخر زيارة: '+(vs[0]?vs[0].date:'—')+'</div>'
+    +'<div class="row"><span>'+(st?badge(st):'<span class="badge b-draft">لم تُزر اليوم</span>')+'</span><span class="grow"></span>'+btn+'</div></div>';
+}
+function visitRow(v){
+  const s=shopById(v.shopId);const total=myProducts(me().company).length;
+  return '<div class="card row"><div class="grow"><b>'+esc(s?s.name:'—')+'</b> <span class="mut">'+v.date+' · '+doneCount(v)+'/'+total+' صنف</span><br>'+badge(v.status)+'</div>'
+    +'<button class="btn-navy" onclick="openReport(\''+v.id+'\')">التفاصيل</button></div>';
+}
+function reportTable(v){
+  const shop=shopById(v.shopId);const del=USERS.find(u=>u.id===v.delegateId);
+  let rows='';
+  myProducts(del?del.company:'hijaz').forEach(p=>{
+    const it=v.items[p.id];if(!it||!it.st)return;
+    const es=expState(it.exp);
+    rows+='<tr><td>'+esc(p.name)+'<br><span class="mut">'+esc(p.weight)+'</span></td>'
+      +'<td>'+(it.st==='y'?'✓ متوفر':'✗ ناقص')+'</td>'
+      +'<td>'+(it.st==='y'?((it.qb||0)+' علبة'+(it.qc?' + '+it.qc+' كرتون':'')):'—')+'</td>'
+      +'<td>'+fmtExp(it.exp)+(es==='near'?' ⚠':es==='expired'?' ⛔':'')+'</td>'
+      +'<td>'+(it.photo?'<img src="'+it.photo+'" alt="">':'—')+'</td>'
+      +'<td>'+esc(it.note||'')+'</td></tr>';
+  });
+  return '<div class="card"><h3>بيانات الزيارة (تُملأ تلقائيًا)</h3><div class="grid2">'
+    +'<div><label>اسم المندوب</label><input value="'+esc(del?del.name:'')+'" disabled></div>'
+    +'<div><label>اسم المشرف</label><input value="'+esc(del?del.supervisor:'')+'" disabled></div>'
+    +'<div><label>اسم السوق / المحل</label><input value="'+esc(shop?shop.name:'')+'" disabled></div>'
+    +'<div><label>رقم هاتف مسؤول المحل</label><input value="'+esc(shop?shop.phone:'')+'" disabled></div>'
+    +'<div><label>تاريخ الزيارة</label><input value="'+v.date+'" disabled></div>'
+    +'<div><label>الشركة</label><input value="'+COMPANIES[shop?shop.company:'hijaz']+'" disabled></div>'
+    +'<div><label>موقع الزيارة (GPS)</label><input value="'+(v.gps?(v.gps.lat+', '+v.gps.lng+' · '+v.gps.at+(v.gps.demo?' (تجريبي)':'')):'غير مسجّل')+'" disabled></div></div></div>'
+    +'<div class="tblwrap"><table><thead><tr><th>الصنف</th><th>الحالة</th><th>الكمية</th><th>الصلاحية</th><th>صورة الرف</th><th>ملاحظة</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">لا توجد أصناف محصورة.</td></tr>')+'</tbody></table></div>'
+    +'<div class="card"><h3>سجل المسار</h3><div class="timeline">'+v.history.map(h=>'<div>'+badge(h.s)+' '+esc(h.t)+' <span class="mut">'+esc(h.at)+'</span></div>').join('')+'</div>'
+    +(v.returnReason?'<div class="err">سبب الإرجاع: '+esc(v.returnReason)+'</div>':'')+'</div>';
+}
+function nearTable(list){
+  if(!list.length)return '<div class="card">لا توجد أصناف قريبة الانتهاء حاليًا. 🎉</div>';
+  return '<div class="tblwrap"><table><thead><tr><th>الصنف</th><th>المحل</th><th>المندوب</th><th>الكمية</th><th>الانتهاء</th><th>الحالة</th><th>صورة الرف</th></tr></thead><tbody>'
+    +list.map(x=>'<tr><td>'+esc(x.p.name)+'<br><span class="mut">'+esc(x.p.weight)+'</span></td><td>'+esc(x.shop?x.shop.name:'—')+'</td><td>'+esc(x.del?x.del.name:'—')+'</td><td>'+(x.it.qb||0)+' علبة</td><td>'+fmtExp(x.it.exp)+'</td><td>'+(x.es==='expired'?'<span class="badge b-exp">⛔ منتهي</span>':'<span class="badge b-sent">⚠ قريب</span>')+'</td><td>'+(x.it.photo?'<img src="'+x.it.photo+'" alt="">':'—')+'</td></tr>').join('')
+    +'</tbody></table></div>';
+}
+
+function render(){
+  const app=document.getElementById('app'),bar=document.getElementById('bar');
+  bar.innerHTML='';
+  const u=me();
+  if(!u){
+    app.innerHTML='<div class="login-wrap"><div class="login-card"><h1>جولة الرف</h1><div class="mut">مجموعة النورس القابضة · شركة الحجاز — نظام حصر الأرفف والزيارات</div>'
+      +'<label>اسم المستخدم</label><input id="lu" autocomplete="username" placeholder="مثال: delegate">'
+      +'<label>كلمة المرور</label><input id="lp" type="password" autocomplete="current-password" placeholder="••••" onkeydown="if(event.key===\'Enter\')doLogin(document.getElementById(\'lu\').value,document.getElementById(\'lp\').value)">'
+      +'<div class="err" id="loginErr" hidden>اسم المستخدم أو كلمة المرور غير صحيحة.</div>'
+      +'<button class="btn-main" style="width:100%;margin-top:14px" onclick="doLogin(document.getElementById(\'lu\').value,document.getElementById(\'lp\').value)">تسجيل الدخول</button>'
+      +'<div class="demo"><b>حسابات تجريبية (للنموذج الأولي فقط — كلمة المرور 1234 للكل):</b>'
+      +'<button onclick="fillDemo(\'delegate\')">مندوب — delegate</button>'
+      +'<button onclick="fillDemo(\'supervisor\')">مشرف — supervisor</button>'
+      +'<button onclick="fillDemo(\'manager\')">مدير — manager</button>'
+      +'<button onclick="fillDemo(\'gm\')">مدير عام — gm</button></div>'
+      +'<div class="mut" style="margin-top:12px;text-align:center">الدعم: 091-5668606 · info@alnwresgroup.com</div></div></div>';
+    return;
+  }
+  let h=headerHTML();
+  /* ---- المندوب: زياراتي اليوم ---- */
+  if(u.role==='delegate'&&view.name==='home'){
+    const shops=myShops();const done=shops.filter(s=>todayStatus(s.id)&&todayStatus(s.id)!=='draft').length;
+    h+='<div class="wrap"><h2>زياراتي اليوم — '+todayStr()+'</h2>'
+      +'<div class="card row"><div class="grow"><b>'+done+' من '+shops.length+' محلات</b> أُرسلت اليوم<div class="meter" style="margin-top:6px"><i style="width:'+(shops.length?done/shops.length*100:0)+'%"></i></div></div><span class="mut">المحلات تُضاف من المشرف فقط</span></div>'
+      +'<div class="shops">'+shops.map(shopCard).join('')+'</div>'
+      +'<div class="card mut">ملاحظة: لا يمكنك إضافة محل من هنا. إذا نقصك محل، اطلب من مشرفك إضافته وتعيينه لك.</div></div>';
+  }
+  /* ---- المندوب: تقاريري ---- */
+  else if(u.role==='delegate'&&view.name==='reports'){
+    const mine=state.visits.filter(v=>v.delegateId===u.id).sort((a,b)=>b.date.localeCompare(a.date));
+    h+='<div class="wrap"><h2>تقاريري</h2>'+(mine.map(visitRow).join('')||'<div class="card">لا توجد تقارير بعد.</div>')+'</div>';
+  }
+  /* ---- شاشة الزيارة ---- */
+  else if(view.name==='visit'){
+    const v=curVisit();const shop=shopById(v.shopId);
+    h+='<div class="wrap"><button class="noprint" onclick="view={name:\'home\'};render()">← رجوع لزياراتي</button>'
+      +'<h2>حصر: '+esc(shop.name)+'</h2>'
+      +'<div class="card"><div class="grid2">'
+      +'<div><label>اسم المندوب</label><input value="'+esc(u.name)+'" disabled></div>'
+      +'<div><label>اسم المشرف</label><input value="'+esc(u.supervisor)+'" disabled></div>'
+      +'<div><label>اسم السوق</label><input value="'+esc(shop.name)+'" disabled></div>'
+      +'<div><label>هاتف مسؤول المحل</label><input value="'+esc(shop.phone)+'" disabled></div>'
+      +'<div><label>تاريخ الزيارة</label><input value="'+v.date+'" disabled></div>'
+      +'<div><label>الشركة</label><input value="'+COMPANIES[u.company]+'" disabled></div></div>'
+      +'<div class="okbox">حفظ تلقائي مفعّل — بياناتك محفوظة على هذا الجهاز في النموذج، وستُزامَن للخادم في النسخة النهائية.</div>'
+      +'<div style="margin-top:10px" class="row"><button class="btn-navy" onclick="captureGPS()">📍 تسجيل موقعي الآن (GPS — إلزامي قبل الإرسال)</button>'
+      +(v.gps?'<span class="badge b-ok">تم التسجيل: '+v.gps.lat+', '+v.gps.lng+(v.gps.demo?' (موقع تجريبي)':' · الدقة ±'+v.gps.acc+'م')+' · '+v.gps.at+'</span>':'<span class="badge b-sent">الموقع غير مسجّل بعد</span>')
+      +'<span class="mut" id="gpsMsg"></span></div></div>'
+      +'<div class="toolbar"><input type="search" id="q" placeholder="🔍 ابحث: روكي، 250، فستق" value="'+esc(view.q)+'" oninput="view.q=this.value;renderCards()">'
+      +'<select id="flt" onchange="view.flt=this.value;renderCards()"><option value="">الكل</option><option value="t" '+(view.flt==='t'?'selected':'')+'>لم يُحصر</option><option value="y" '+(view.flt==='y'?'selected':'')+'>متوفر</option><option value="n" '+(view.flt==='n'?'selected':'')+'>ناقص</option><option value="w" '+(view.flt==='w'?'selected':'')+'>صلاحية قريبة</option></select></div>'
+      +'<div class="chips" id="chips"></div><div id="cards"></div></div>';
+    bar.innerHTML='<div class="stickybar"><div class="wrap"><div class="grow"><b id="progTxt">0 / 0</b> <span class="mut" id="progRem"></span><div class="meter" style="margin-top:4px"><i id="progFill"></i></div></div><button class="btn-main" onclick="submitVisit()">إنهاء الزيارة وإرسالها للمشرف</button></div></div>';
+    app.innerHTML=h;renderCards();return;
+  }
+  /* ---- تفاصيل تقرير ---- */
+  else if(view.name==='report'){
+    const v=visitById(view.reportId);const shop=shopById(v.shopId);
+    h+='<div class="wrap"><button class="noprint" onclick="render()">← رجوع</button><h2>تقرير: '+esc(shop?shop.name:'')+' — '+v.date+'</h2>'+badge(v.status)+reportTable(v);
+    if(u.role==='delegate'&&v.status==='returned')h+='<button class="btn-main" onclick="openVisit(\''+v.id+'\')">تعديل وإعادة إرسال</button>';
+    if(u.role==='supervisor'&&v.status==='sent')h+='<div class="card noprint"><h3>مراجعة المشرف</h3><div class="row"><button class="btn-ok" onclick="act(\''+v.id+'\',\'approved_sup\',\'اعتمدها المشرف وأرسلها للمدير\')">✓ اعتماد وإرسال للمدير</button></div><textarea id="retReason" rows="2" style="width:100%;margin-top:8px" placeholder="سبب الإرجاع (يظهر للمندوب)..."></textarea><button class="btn-danger" style="margin-top:8px" onclick="returnReport(\''+v.id+'\')">✗ إرجاع للمندوب</button></div>';
+    if(u.role==='manager'&&v.status==='approved_sup')h+='<div class="card noprint"><button class="btn-ok" onclick="act(\''+v.id+'\',\'approved_mgr\',\'رفعها المدير للمدير العام\')">✓ رفع للمدير العام</button></div>';
+    if(u.role==='gm'&&v.status==='approved_mgr')h+='<div class="card noprint"><button class="btn-ok" onclick="act(\''+v.id+'\',\'seen\',\'اطّلع عليها المدير العام\')">✓ اعتماد نهائي (مُطّلع عليه)</button></div>';
+    h+='<div class="noprint" style="margin:10px 0"><button onclick="window.print()">🖨 طباعة / PDF</button></div></div>';
+  }
+  /* ---- لوحة المشرف ---- */
+  else if(u.role==='supervisor'&&view.name==='dash'){
+    const pending=state.visits.filter(v=>v.status==='sent');
+    const near=nearExpiryList();
+    h+='<div class="wrap"><h2>لوحة المشرف</h2><div class="stats">'
+      +'<div class="stat"><b>'+pending.length+'</b><span>تقرير بانتظار المراجعة</span></div>'
+      +'<div class="stat"><b>'+near.length+'</b><span>صنف صلاحية قريبة/منتهي</span></div>'
+      +'<div class="stat"><b>'+state.shops.filter(s=>s.delegateId==='u1').length+'</b><span>محل لمندوبي</span></div></div>'
+      +'<h3>بانتظار المراجعة</h3>'+(pending.map(visitRow).join('')||'<div class="card">لا يوجد شيء بانتظارك.</div>')
+      +'<h3>⚠ الأصناف قريبة الانتهاء (أقل من 3 أشهر + المنتهية)</h3>'+nearTable(near)+'</div>';
+  }
+  /* ---- المشرف: المحلات ---- */
+  else if(u.role==='supervisor'&&view.name==='shops'){
+    const dels=USERS.filter(x=>x.role==='delegate');
+    h+='<div class="wrap"><h2>إدارة المحلات</h2><div class="card"><h3>إضافة محل وتعيينه لمندوب</h3><div class="grid2">'
+      +'<div><label>اسم المحل *</label><input id="ns-name" placeholder="مثال: جهاد مول"></div>'
+      +'<div><label>المنطقة / العنوان</label><input id="ns-area" placeholder="مثال: السياحية"></div>'
+      +'<div><label>اسم مسؤول المحل</label><input id="ns-owner"></div>'
+      +'<div><label>رقم الهاتف</label><input id="ns-phone"></div>'
+      +'<div><label>تعيين لمندوب</label><select id="ns-del">'+dels.map(d=>'<option value="'+d.id+'">'+esc(d.name)+'</option>').join('')+'</select></div></div>'
+      +'<button class="btn-main" style="margin-top:10px" onclick="addShop()">+ إضافة المحل</button></div>'
+      +'<div class="shops">'+state.shops.map(s=>{const d=USERS.find(x=>x.id===s.delegateId);return '<div class="shop"><h3>'+esc(s.name)+'</h3><div class="mut">'+esc(s.area)+' · '+esc(s.owner)+' · '+esc(s.phone)+'</div><div class="mut" style="margin-top:6px">المندوب: '+esc(d?d.name:'—')+' · زيارات: '+visitsOfShop(s.id).length+'</div></div>';}).join('')+'</div></div>';
+  }
+  /* ---- المشرف: الصلاحية ---- */
+  else if(u.role==='supervisor'&&view.name==='near'){
+    h+='<div class="wrap"><h2>⚠ الأصناف قريبة الانتهاء</h2><div class="mut">مرتبة بالأقرب انتهاءً — تشمل المنتهية. تُستخرج تلقائيًا من تقارير المندوبين المُرسلة.</div>'+nearTable(nearExpiryList())+'</div>';
+  }
+  /* ---- الأصناف (مشرف + مدير عام فقط) ---- */
+  else if((u.role==='supervisor'||u.role==='gm')&&view.name==='products'){
+    const list=myProducts(u.company);
+    h+='<div class="wrap"><h2>الأصناف — '+COMPANIES[u.company]+'</h2>'
+      +'<div class="card"><h3>إضافة صنف جديد (يظهر فورًا في قوائم الحصر)</h3><div class="grid2">'
+      +'<div><label>اسم الصنف *</label><input id="np-name" placeholder="مثال: بسكويت روكي بالشوكولاتة"></div>'
+      +'<div><label>التعبئة / الوزن</label><input id="np-w" placeholder="مثال: 250 جرام"></div>'
+      +'<div><label>القسم</label><input id="np-cat" placeholder="مثال: بسكويت"></div>'
+      +'<div><label>رابط صورة الصنف (اختياري)</label><input id="np-img" placeholder="https://..."></div>'
+      +(u.role==='gm'?'<div><label>الشركة</label><select id="np-co"><option value="hijaz">الحجاز</option><option value="nawr">النورس</option></select></div>':'')
+      +'</div><button class="btn-main" style="margin-top:10px" onclick="addProduct()">+ إضافة الصنف</button>'
+      +'<div class="mut" style="margin-top:6px">المشرف يضيف لشركته فقط — المدير العام يختار الشركة. الصورة المرجعية تساعد المندوب على التعرف على الصنف.</div></div>'
+      +'<div class="tblwrap"><table><thead><tr><th>الصنف</th><th>القسم</th><th>التعبئة</th><th>صورة</th></tr></thead><tbody>'
+      +list.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(p.cat)+'</td><td>'+esc(p.weight)+'</td><td>'+(p.img?'<img src="'+p.img+'" alt="" loading="lazy">':'—')+'</td></tr>').join('')
+      +'</tbody></table></div><div class="mut" style="margin-top:6px">عدد الأصناف: '+list.length+'</div></div>';
+  }
+  /* ---- المدير ---- */
+  else if(u.role==='manager'&&view.name==='dash'){
+    const q=state.visits.filter(v=>v.status==='approved_sup');
+    const done=state.visits.filter(v=>['approved_mgr','seen'].includes(v.status));
+    h+='<div class="wrap"><h2>لوحة المدير</h2><div class="stats"><div class="stat"><b>'+q.length+'</b><span>بانتظار الرفع</span></div><div class="stat"><b>'+done.length+'</b><span>مرفوعة للمدير العام</span></div></div>'
+      +'<h3>تقارير معتمدة من المشرفين — بانتظار رفعك</h3>'+(q.map(visitRow).join('')||'<div class="card">لا يوجد شيء.</div>')
+      +'<h3>مرفوعة للمدير العام</h3>'+(done.map(visitRow).join('')||'<div class="card">لا يوجد شيء.</div>')+'</div>';
+  }
+  /* ---- المدير العام ---- */
+  else if(u.role==='gm'&&view.name==='dash'){
+    const all=state.visits.filter(v=>v.status!=='draft').sort((a,b)=>b.date.localeCompare(a.date));
+    const near=nearExpiryList();
+    h+='<div class="wrap"><h2>لوحة المدير العام</h2><div class="stats">'
+      +'<div class="stat"><b>'+all.length+'</b><span>تقرير مُرسل</span></div>'
+      +'<div class="stat"><b>'+state.visits.filter(v=>v.status==='seen').length+'</b><span>مُطّلع عليه</span></div>'
+      +'<div class="stat"><b>'+near.length+'</b><span>صلاحية قريبة/منتهي</span></div>'
+      +'<div class="stat"><b>'+state.shops.length+'</b><span>محل</span></div></div>'
+      +'<h3>كل التقارير (المسار الكامل)</h3>'+(all.map(visitRow).join('')||'<div class="card">لا يوجد شيء.</div>')
+      +'<h3>⚠ الصلاحية القريبة</h3>'+nearTable(near)+'</div>';
+  }
+  /* ---- المدير العام: الحسابات ---- */
+  else if(u.role==='gm'&&view.name==='users'){
+    h+='<div class="wrap"><h2>إدارة الحسابات</h2><div class="card"><h3>إضافة حساب</h3><div class="grid2">'
+      +'<div><label>الاسم</label><input id="nu-name"></div>'
+      +'<div><label>اسم المستخدم</label><input id="nu-un"></div>'
+      +'<div><label>الدور</label><select id="nu-role"><option value="delegate">مندوب</option><option value="supervisor">مشرف</option><option value="manager">مدير</option><option value="gm">مدير عام</option></select></div>'
+      +'<div><label>الشركة</label><select id="nu-co"><option value="hijaz">الحجاز</option><option value="nawr">النورس</option></select></div>'
+      +'<div><label>كلمة المرور</label><input id="nu-pw" value="1234"></div></div>'
+      +'<button class="btn-main" style="margin-top:10px" onclick="addUser()">+ إضافة الحساب</button></div>'
+      +'<div class="tblwrap"><table><thead><tr><th>الاسم</th><th>الدور</th><th>الشركة</th><th>المستخدم</th></tr></thead><tbody>'
+      +USERS.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+ROLE_NAME[x.role]+'</td><td>'+COMPANIES[x.company]+'</td><td>'+esc(x.username)+'</td></tr>').join('')
+      +'</tbody></table></div></div>';
+  }
+  else{
+    h+='<div class="wrap"><div class="card">هذه الشاشة غير متاحة لدورك.</div></div>';
+  }
+  app.innerHTML=h;
+}
+render();
+</script>
+</body>
+</html>
